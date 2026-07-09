@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/sle_case_input.schema.json",
+  "title": "SLECaseInput",
+  "type": "object",
+  "required": [
+    "_schema",
+    "_source",
+    "patient_id",
+    "known_conditions",
+    "symptoms",
+    "infection_evidence",
+    "urine_sediment",
+    "labs",
+    "extraction"
+  ],
+  "properties": {
+    "_schema": {
+      "const": "SLECaseInput.v0.1"
+    },
+    "_source": {
+      "type": "object",
+      "required": ["source_type"],
+      "properties": {
+        "source_type": {
+          "type": "string",
+          "enum": ["pubmed", "pmc", "local_text", "host_json", "public_dataset", "synthetic"]
+        },
+        "pmid": { "type": "string" },
+        "pmc_id": { "type": "string" },
+        "doi": { "type": "string" },
+        "title": { "type": "string" },
+        "journal": { "type": "string" },
+        "publication_year": { "type": "string" },
+        "url": { "type": "string" },
+        "target_pattern": { "type": "string" },
+        "raw_text_file": { "type": "string" },
+        "full_text_tier": {
+          "type": "string",
+          "enum": ["abstract", "pmc", "unknown"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "patient_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "age": {
+      "type": ["number", "integer", "null"],
+      "minimum": 0
+    },
+    "sex": { "type": "string" },
+    "race": { "type": "string" },
+    "known_conditions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "symptoms": {
+      "type": "object",
+      "required": [
+        "fever",
+        "rash_active",
+        "arthritis_active",
+        "serositis_active",
+        "neurologic_signal",
+        "pulmonary_hemorrhage_signal"
+      ],
+      "properties": {
+        "fever": { "type": ["boolean", "null"] },
+        "rash_active": { "type": ["boolean", "null"] },
+        "arthritis_active": { "type": ["boolean", "null"] },
+        "serositis_active": { "type": ["boolean", "null"] },
+        "neurologic_signal": { "type": ["boolean", "null"] },
+        "pulmonary_hemorrhage_signal": { "type": ["boolean", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "infection_evidence": {
+      "type": "object",
+      "required": ["culture_positive", "pyuria", "localizing_infection"],
+      "properties": {
+        "culture_positive": { "type": ["boolean", "null"] },
+        "pyuria": { "type": ["boolean", "null"] },
+        "localizing_infection": { "type": ["boolean", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "urine_sediment": {
+      "type": "object",
+      "required": ["active"],
+      "properties": {
+        "active": { "type": ["boolean", "null"] },
+        "hematuria": { "type": ["boolean", "null"] },
+        "rbc_casts": { "type": ["boolean", "null"] },
+        "wbc_casts": { "type": ["boolean", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "renal_context": {
+      "type": "object",
+      "properties": {
+        "known_lupus_nephritis": { "type": ["boolean", "null"] },
+        "biopsy_performed": { "type": ["boolean", "null"] },
+        "biopsy_class": { "type": "string" },
+        "baseline_ckd": { "type": ["boolean", "null"] },
+        "nephrotic_syndrome": { "type": ["boolean", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "pubmed_assist": {
+      "type": "object",
+      "properties": {
+        "mesh_terms": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "publication_types": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "keywords": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "substances": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "pubmed_topic_flags": {
+          "type": "object",
+          "properties": {
+            "case_report": { "type": "boolean" },
+            "lupus_nephritis": { "type": "boolean" },
+            "renal": { "type": "boolean" },
+            "infection": { "type": "boolean" },
+            "neuropsychiatric": { "type": "boolean" },
+            "thrombosis_aps": { "type": "boolean" },
+            "renal_transplant_or_esrd": { "type": "boolean" },
+            "treatment_response": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "retrieval_pattern": { "type": "string" },
+        "retrieval_rank": { "type": ["integer", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "qualitative_evidence": {
+      "type": "object",
+      "properties": {
+        "anti_dsDNA_positive": { "type": ["boolean", "null"] },
+        "anti_dsDNA_rising": { "type": ["boolean", "null"] },
+        "hypocomplementemia": { "type": ["boolean", "null"] },
+        "complement_decreasing": { "type": ["boolean", "null"] },
+        "proteinuria_present": { "type": ["boolean", "null"] },
+        "proteinuria_worsening": { "type": ["boolean", "null"] },
+        "hematuria_present": { "type": ["boolean", "null"] },
+        "renal_biopsy_active_ln": { "type": ["boolean", "null"] },
+        "renal_function_worsening": { "type": ["boolean", "null"] },
+        "infection_described": { "type": ["boolean", "null"] },
+        "treatment_response": { "type": ["boolean", "null"] },
+        "remission_described": { "type": ["boolean", "null"] },
+        "thrombosis_aps": { "type": ["boolean", "null"] },
+        "neuropsychiatric": { "type": ["boolean", "null"] },
+        "renal_transplant_or_esrd": { "type": ["boolean", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "labs": {
+      "type": "object",
+      "required": [
+        "anti_dsDNA",
+        "C3",
+        "C4",
+        "UPCR",
+        "urine_protein_24h",
+        "creatinine",
+        "eGFR",
+        "CRP",
+        "PCT",
+        "platelet"
+      ],
+      "properties": {
+        "anti_dsDNA": { "$ref": "#/$defs/lab_series" },
+        "C3": { "$ref": "#/$defs/lab_series" },
+        "C4": { "$ref": "#/$defs/lab_series" },
+        "UPCR": { "$ref": "#/$defs/lab_series" },
+        "urine_protein_24h": { "$ref": "#/$defs/lab_series" },
+        "creatinine": { "$ref": "#/$defs/lab_series" },
+        "eGFR": { "$ref": "#/$defs/lab_series" },
+        "CRP": { "$ref": "#/$defs/lab_series" },
+        "PCT": { "$ref": "#/$defs/lab_series" },
+        "platelet": { "$ref": "#/$defs/lab_series" },
+        "albumin": { "$ref": "#/$defs/lab_series" },
+        "ESR": { "$ref": "#/$defs/lab_series" },
+        "ANA_titer": { "$ref": "#/$defs/lab_series" },
+        "anti_Sm": { "$ref": "#/$defs/lab_series" },
+        "anti_C1q": { "$ref": "#/$defs/lab_series" },
+        "Hb": { "$ref": "#/$defs/lab_series" },
+        "WBC": { "$ref": "#/$defs/lab_series" },
+        "lymphocyte": { "$ref": "#/$defs/lab_series" }
+      },
+      "additionalProperties": false
+    },
+    "treatments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": { "type": "string" },
+          "name": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": [
+              "glucocorticoid",
+              "hydroxychloroquine",
+              "immunosuppressant",
+              "biologic",
+              "antibiotic",
+              "renal_replacement",
+              "supportive",
+              "unknown"
+            ]
+          },
+          "status": { "type": "string" },
+          "dose": { "type": "string" },
+          "raw": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "outcomes": {
+      "type": "object",
+      "properties": {
+        "renal_flare": { "type": ["boolean", "null"] },
+        "non_renal_flare": { "type": ["boolean", "null"] },
+        "infection_overlap": { "type": ["boolean", "null"] },
+        "severe_organ_involvement": { "type": ["boolean", "null"] },
+        "dialysis": { "type": ["boolean", "null"] },
+        "death": { "type": ["boolean", "null"] },
+        "followup_summary": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "extraction": {
+      "type": "object",
+      "required": ["extractor", "confidence", "missing_fields", "source_sentences", "notes"],
+      "properties": {
+        "extractor": { "type": "string" },
+        "extracted_at": { "type": "string" },
+        "confidence": {
+          "type": "string",
+          "enum": ["low", "moderate", "high"]
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "source_sentences": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "lab_series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "value", "unit"],
+        "properties": {
+          "date": { "type": "string" },
+          "value": { "type": ["number", "integer"] },
+          "unit": { "type": "string" },
+          "raw": { "type": "string" },
+          "source_sentence": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

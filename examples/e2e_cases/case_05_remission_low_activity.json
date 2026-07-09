@@ -1,0 +1,39 @@
+{
+  "case_id": "case_05_remission_low_activity",
+  "expected": {
+    "trajectory_state": "remission_or_low_activity",
+    "notes": "Stable/improving labs without active renal, severe organ, or infection signal."
+  },
+  "firewall_ctx": {
+    "patient_id": "case_05_remission_low_activity",
+    "_raw_input": {
+      "patientId": "case_05_remission_low_activity",
+      "age": 39,
+      "sex": "female",
+      "reportText": "系统性红斑狼疮规律随访，近期症状稳定，无发热、无新发皮疹、无关节肿痛，尿蛋白维持低水平，补体和抗dsDNA较前改善。",
+      "clinicalInformation": {
+        "symptoms": "症状稳定，无发热，无新发皮疹，无关节肿痛。",
+        "basicDiseases": "系统性红斑狼疮随访。",
+        "other": "尿蛋白低水平，血清学指标较前改善。"
+      },
+      "testResultInfos": [
+        {"systemTestItemName": "ANA", "result": "1:160 阳性", "reportDate": "2026-01-20"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 120 IU/mL", "reportDate": "2026-01-20"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 70 IU/mL", "reportDate": "2026-04-20"},
+        {"systemTestItemName": "补体C3", "result": "0.62 g/L", "reportDate": "2026-01-20"},
+        {"systemTestItemName": "补体C3", "result": "0.86 g/L", "reportDate": "2026-04-20"},
+        {"systemTestItemName": "补体C4", "result": "0.08 g/L", "reportDate": "2026-01-20"},
+        {"systemTestItemName": "补体C4", "result": "0.14 g/L", "reportDate": "2026-04-20"},
+        {"systemTestItemName": "UPCR", "result": "0.24 g/g", "reportDate": "2026-01-20"},
+        {"systemTestItemName": "UPCR", "result": "0.18 g/g", "reportDate": "2026-04-20"},
+        {"systemTestItemName": "肌酐", "result": "70 umol/L", "reportDate": "2026-01-20"},
+        {"systemTestItemName": "肌酐", "result": "68 umol/L", "reportDate": "2026-04-20"},
+        {"systemTestItemName": "eGFR", "result": "102 mL/min/1.73m2", "reportDate": "2026-01-20"},
+        {"systemTestItemName": "eGFR", "result": "105 mL/min/1.73m2", "reportDate": "2026-04-20"},
+        {"systemTestItemName": "CRP", "result": "2 mg/L", "reportDate": "2026-04-20"},
+        {"systemTestItemName": "PCT", "result": "0.02 ng/mL", "reportDate": "2026-04-20"},
+        {"systemTestItemName": "血小板计数PLT", "result": "210 10^9/L", "reportDate": "2026-04-20"}
+      ]
+    }
+  }
+}

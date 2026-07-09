@@ -1,0 +1,7 @@
+# Runtime for the standalone trajectory engine uses only Python stdlib.
+#
+# Optional packages for validating host framework vendor snapshot imports:
+loguru
+PyYAML
+pydantic
+requests

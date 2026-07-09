@@ -1,0 +1,62 @@
+{
+  "patient_id": "demo_sle_renal_001",
+  "known_conditions": [
+    "systemic lupus erythematosus",
+    "prior lupus nephritis class III+V"
+  ],
+  "symptoms": {
+    "fever": false,
+    "rash_active": false,
+    "arthritis_active": true,
+    "serositis_active": false,
+    "neurologic_signal": false,
+    "pulmonary_hemorrhage_signal": false
+  },
+  "infection_evidence": {
+    "culture_positive": false,
+    "pyuria": false,
+    "localizing_infection": false
+  },
+  "labs": {
+    "anti_dsDNA": [
+      { "date": "2026-01-10", "value": 82, "unit": "IU/mL" },
+      { "date": "2026-04-10", "value": 136, "unit": "IU/mL" },
+      { "date": "2026-07-01", "value": 248, "unit": "IU/mL" }
+    ],
+    "C3": [
+      { "date": "2026-01-10", "value": 0.78, "unit": "g/L" },
+      { "date": "2026-04-10", "value": 0.62, "unit": "g/L" },
+      { "date": "2026-07-01", "value": 0.41, "unit": "g/L" }
+    ],
+    "C4": [
+      { "date": "2026-01-10", "value": 0.16, "unit": "g/L" },
+      { "date": "2026-04-10", "value": 0.11, "unit": "g/L" },
+      { "date": "2026-07-01", "value": 0.06, "unit": "g/L" }
+    ],
+    "UPCR": [
+      { "date": "2026-01-10", "value": 0.42, "unit": "g/g" },
+      { "date": "2026-04-10", "value": 0.83, "unit": "g/g" },
+      { "date": "2026-07-01", "value": 2.35, "unit": "g/g" }
+    ],
+    "creatinine": [
+      { "date": "2026-01-10", "value": 62, "unit": "umol/L" },
+      { "date": "2026-04-10", "value": 74, "unit": "umol/L" },
+      { "date": "2026-07-01", "value": 96, "unit": "umol/L" }
+    ],
+    "eGFR": [
+      { "date": "2026-01-10", "value": 112, "unit": "mL/min/1.73m2" },
+      { "date": "2026-04-10", "value": 98, "unit": "mL/min/1.73m2" },
+      { "date": "2026-07-01", "value": 76, "unit": "mL/min/1.73m2" }
+    ],
+    "CRP": [
+      { "date": "2026-07-01", "value": 8, "unit": "mg/L" }
+    ],
+    "PCT": [
+      { "date": "2026-07-01", "value": 0.04, "unit": "ng/mL" }
+    ],
+    "platelet": [
+      { "date": "2026-07-01", "value": 136, "unit": "10^9/L" }
+    ]
+  }
+}
+

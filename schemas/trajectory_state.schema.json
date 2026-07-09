@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/sle_trajectory_state.schema.json",
+  "title": "SLETrajectoryState",
+  "type": "object",
+  "required": [
+    "disease",
+    "trajectory_state",
+    "confidence",
+    "evidence",
+    "differential",
+    "next_gate",
+    "do_not_say"
+  ],
+  "properties": {
+    "disease": {
+      "const": "SLE"
+    },
+    "trajectory_state": {
+      "type": "string",
+      "enum": [
+        "insufficient_evidence",
+        "treatment_response_or_remission",
+        "remission_or_low_activity",
+        "serologic_activity",
+        "non_renal_flare_likely",
+        "renal_flare_suspected",
+        "severe_organ_threatening_flare",
+        "infection_mimic_or_overlap"
+      ]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["low", "moderate", "high"]
+    },
+    "state_engine": {
+      "type": "string"
+    },
+    "state_scores": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "review_priority": {
+      "type": "string",
+      "enum": ["standard", "moderate", "high"]
+    },
+    "source_population": {
+      "type": "object",
+      "properties": {
+        "age_group": {
+          "type": "string",
+          "enum": ["pediatric", "adult", "mixed", "unknown"]
+        },
+        "cohort": { "type": "string" },
+        "source": { "type": "string" },
+        "transfer_warning": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "finding", "clinical_meaning"],
+        "properties": {
+          "type": { "type": "string" },
+          "finding": { "type": "string" },
+          "clinical_meaning": { "type": "string" },
+          "value_summary": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "contradicting_evidence": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "missing_evidence": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "infection_overlap": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["unlikely", "possible", "likely", "unknown"]
+        },
+        "reason": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "differential": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["diagnosis", "likelihood", "reason"],
+        "properties": {
+          "diagnosis": { "type": "string" },
+          "likelihood": {
+            "type": "string",
+            "enum": ["low", "low_to_moderate", "moderate", "moderate_to_high", "high"]
+          },
+          "reason": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "next_gate": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "render_targets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "病程总结与趋势分析",
+          "可能性最高的诊断",
+          "风险预警",
+          "建议进一步检查"
+        ]
+      },
+      "default": [
+        "病程总结与趋势分析",
+        "可能性最高的诊断",
+        "风险预警",
+        "建议进一步检查"
+      ]
+    },
+    "do_not_say": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "risk_horizon_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "risk_probabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        ]
+      }
+    },
+    "transition_probabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "trajectory_drivers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "model_overlay": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "model_overlays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "model_routing": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "model_fusion": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "model_version": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

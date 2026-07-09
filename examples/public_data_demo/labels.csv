@@ -1,0 +1,4 @@
+patient_id,index_date,target_renal_flare_90d,target_infection_overlap_90d,target_severe_organ_90d,age,sex,race,known_lupus_nephritis,fever,culture_positive,pyuria,localizing_infection,active_urine_sediment
+demo_001,2026-03-02,1,0,0,32,F,Asian,1,0,0,0,0,1
+demo_002,2026-03-02,0,1,0,45,F,Black,0,1,0,0,1,0
+demo_003,2026-03-02,0,0,0,29,F,White,0,0,0,0,0,0

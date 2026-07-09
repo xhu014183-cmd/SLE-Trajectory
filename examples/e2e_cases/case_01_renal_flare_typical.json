@@ -1,0 +1,45 @@
+{
+  "case_id": "case_01_renal_flare_typical",
+  "expected": {
+    "trajectory_state": "renal_flare_suspected",
+    "notes": "Adult SLE/LN with anti-dsDNA rising, C3/C4 falling, UPCR rising, creatinine rising, and eGFR falling."
+  },
+  "firewall_ctx": {
+    "patient_id": "case_01_renal_flare_typical",
+    "_raw_input": {
+      "patientId": "case_01_renal_flare_typical",
+      "age": 30,
+      "sex": "female",
+      "reportText": "既往系统性红斑狼疮，狼疮肾炎III+V型。本次复查关节痛，尿蛋白增多，蛋白尿，尿沉渣见红细胞管型。体温正常，暂无明确感染定位症状。",
+      "clinicalInformation": {
+        "symptoms": "关节痛，尿蛋白增多，尿沉渣见红细胞管型。",
+        "basicDiseases": "既往系统性红斑狼疮，狼疮肾炎III+V型。",
+        "other": "体温正常，暂无明确感染定位症状。"
+      },
+      "testResultInfos": [
+        {"systemTestItemName": "ANA", "result": "1:320 阳性", "reportDate": "2026-01-10"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 82 IU/mL", "reportDate": "2026-01-10"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 136 IU/mL", "reportDate": "2026-04-10"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 248 IU/mL", "reportDate": "2026-07-01"},
+        {"systemTestItemName": "补体C3", "result": "0.78 g/L", "reportDate": "2026-01-10"},
+        {"systemTestItemName": "补体C3", "result": "0.62 g/L", "reportDate": "2026-04-10"},
+        {"systemTestItemName": "补体C3", "result": "0.41 g/L", "reportDate": "2026-07-01"},
+        {"systemTestItemName": "补体C4", "result": "0.16 g/L", "reportDate": "2026-01-10"},
+        {"systemTestItemName": "补体C4", "result": "0.11 g/L", "reportDate": "2026-04-10"},
+        {"systemTestItemName": "补体C4", "result": "0.06 g/L", "reportDate": "2026-07-01"},
+        {"systemTestItemName": "UPCR", "result": "0.42 g/g", "reportDate": "2026-01-10"},
+        {"systemTestItemName": "UPCR", "result": "0.83 g/g", "reportDate": "2026-04-10"},
+        {"systemTestItemName": "UPCR", "result": "2.35 g/g", "reportDate": "2026-07-01"},
+        {"systemTestItemName": "肌酐", "result": "62 umol/L", "reportDate": "2026-01-10"},
+        {"systemTestItemName": "肌酐", "result": "74 umol/L", "reportDate": "2026-04-10"},
+        {"systemTestItemName": "肌酐", "result": "96 umol/L", "reportDate": "2026-07-01"},
+        {"systemTestItemName": "eGFR", "result": "112 mL/min/1.73m2", "reportDate": "2026-01-10"},
+        {"systemTestItemName": "eGFR", "result": "98 mL/min/1.73m2", "reportDate": "2026-04-10"},
+        {"systemTestItemName": "eGFR", "result": "76 mL/min/1.73m2", "reportDate": "2026-07-01"},
+        {"systemTestItemName": "CRP", "result": "8 mg/L", "reportDate": "2026-07-01"},
+        {"systemTestItemName": "PCT", "result": "0.04 ng/mL", "reportDate": "2026-07-01"},
+        {"systemTestItemName": "血小板计数PLT", "result": "136 10^9/L", "reportDate": "2026-07-01"}
+      ]
+    }
+  }
+}

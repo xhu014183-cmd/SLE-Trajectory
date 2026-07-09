@@ -1,0 +1,38 @@
+{
+  "case_id": "case_04_serologic_activity_only",
+  "expected": {
+    "trajectory_state": "serologic_activity",
+    "notes": "Serology worsens without clear renal, severe organ, or infection signal."
+  },
+  "firewall_ctx": {
+    "patient_id": "case_04_serologic_activity_only",
+    "_raw_input": {
+      "patientId": "case_04_serologic_activity_only",
+      "age": 35,
+      "sex": "female",
+      "reportText": "系统性红斑狼疮随访。近期抗dsDNA升高、补体下降，但无蛋白尿增加、无血尿、无发热或感染定位症状，暂无明确器官受累恶化证据。",
+      "clinicalInformation": {
+        "symptoms": "无明显新发皮疹、关节痛、发热或神经系统症状。",
+        "basicDiseases": "系统性红斑狼疮。",
+        "other": "随访中血清学活动增强，暂无明确器官受累恶化。"
+      },
+      "testResultInfos": [
+        {"systemTestItemName": "ANA", "result": "1:320 阳性", "reportDate": "2026-01-15"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 60 IU/mL", "reportDate": "2026-01-15"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 145 IU/mL", "reportDate": "2026-04-15"},
+        {"systemTestItemName": "补体C3", "result": "0.90 g/L", "reportDate": "2026-01-15"},
+        {"systemTestItemName": "补体C3", "result": "0.62 g/L", "reportDate": "2026-04-15"},
+        {"systemTestItemName": "补体C4", "result": "0.18 g/L", "reportDate": "2026-01-15"},
+        {"systemTestItemName": "补体C4", "result": "0.10 g/L", "reportDate": "2026-04-15"},
+        {"systemTestItemName": "UPCR", "result": "0.12 g/g", "reportDate": "2026-01-15"},
+        {"systemTestItemName": "UPCR", "result": "0.16 g/g", "reportDate": "2026-04-15"},
+        {"systemTestItemName": "肌酐", "result": "68 umol/L", "reportDate": "2026-01-15"},
+        {"systemTestItemName": "肌酐", "result": "69 umol/L", "reportDate": "2026-04-15"},
+        {"systemTestItemName": "eGFR", "result": "108 mL/min/1.73m2", "reportDate": "2026-01-15"},
+        {"systemTestItemName": "eGFR", "result": "106 mL/min/1.73m2", "reportDate": "2026-04-15"},
+        {"systemTestItemName": "CRP", "result": "3 mg/L", "reportDate": "2026-04-15"},
+        {"systemTestItemName": "PCT", "result": "0.03 ng/mL", "reportDate": "2026-04-15"}
+      ]
+    }
+  }
+}

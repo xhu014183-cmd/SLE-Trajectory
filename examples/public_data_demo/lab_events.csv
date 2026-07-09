@@ -1,0 +1,13 @@
+patient_id,date,lab_name,value,unit
+demo_001,2026-01-01,anti-dsDNA,100,IU/mL
+demo_001,2026-03-01,anti-dsDNA,180,IU/mL
+demo_001,2026-01-01,C3,0.82,g/L
+demo_001,2026-03-01,C3,0.50,g/L
+demo_001,2026-01-01,UPCR,0.42,g/g
+demo_001,2026-03-01,UPCR,1.20,g/g
+demo_001,2026-01-01,creatinine,70,umol/L
+demo_001,2026-03-01,creatinine,96,umol/L
+demo_002,2026-03-01,PCT,1.20,ng/mL
+demo_002,2026-03-01,CRP,96,mg/L
+demo_003,2026-03-01,anti-dsDNA,40,IU/mL
+demo_003,2026-03-01,C3,0.95,g/L

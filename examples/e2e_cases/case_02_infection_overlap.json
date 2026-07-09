@@ -1,0 +1,38 @@
+{
+  "case_id": "case_02_infection_overlap",
+  "expected": {
+    "trajectory_state": "infection_mimic_or_overlap",
+    "notes": "Adult SLE/LN with fever, pneumonia, high CRP/PCT, and culture signal; infection should dominate or trigger overlap warning."
+  },
+  "firewall_ctx": {
+    "patient_id": "case_02_infection_overlap",
+    "_raw_input": {
+      "patientId": "case_02_infection_overlap",
+      "age": 42,
+      "sex": "female",
+      "reportText": "既往系统性红斑狼疮及狼疮肾炎。本次发热、咳嗽，胸部影像提示肺炎，血培养阳性。尿蛋白较前增加，但需先鉴别感染重叠。",
+      "clinicalInformation": {
+        "symptoms": "发热，咳嗽，肺炎，尿蛋白增加。",
+        "basicDiseases": "系统性红斑狼疮，狼疮肾炎。",
+        "other": "血培养阳性，需鉴别感染与SLE活动重叠。"
+      },
+      "testResultInfos": [
+        {"systemTestItemName": "ANA", "result": "1:320 阳性", "reportDate": "2026-01-01"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 120 IU/mL", "reportDate": "2026-01-01"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 150 IU/mL", "reportDate": "2026-03-01"},
+        {"systemTestItemName": "补体C3", "result": "0.65 g/L", "reportDate": "2026-01-01"},
+        {"systemTestItemName": "补体C3", "result": "0.58 g/L", "reportDate": "2026-03-01"},
+        {"systemTestItemName": "UPCR", "result": "0.70 g/g", "reportDate": "2026-01-01"},
+        {"systemTestItemName": "UPCR", "result": "1.10 g/g", "reportDate": "2026-03-01"},
+        {"systemTestItemName": "肌酐", "result": "75 umol/L", "reportDate": "2026-01-01"},
+        {"systemTestItemName": "肌酐", "result": "84 umol/L", "reportDate": "2026-03-01"},
+        {"systemTestItemName": "CRP", "result": "18 mg/L", "reportDate": "2026-01-01"},
+        {"systemTestItemName": "CRP", "result": "118 mg/L", "reportDate": "2026-03-01"},
+        {"systemTestItemName": "PCT", "result": "0.08 ng/mL", "reportDate": "2026-01-01"},
+        {"systemTestItemName": "PCT", "result": "1.60 ng/mL", "reportDate": "2026-03-01"},
+        {"systemTestItemName": "血培养", "result": "阳性", "reportDate": "2026-03-01"},
+        {"systemTestItemName": "血小板计数PLT", "result": "145 10^9/L", "reportDate": "2026-03-01"}
+      ]
+    }
+  }
+}

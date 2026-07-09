@@ -1,0 +1,26 @@
+{
+  "case_id": "case_08_insufficient_evidence",
+  "expected": {
+    "trajectory_state": "remission_or_low_activity",
+    "notes": "Sparse input should not overclaim flare; missing evidence should be explicit."
+  },
+  "firewall_ctx": {
+    "patient_id": "case_08_insufficient_evidence",
+    "_raw_input": {
+      "patientId": "case_08_insufficient_evidence",
+      "age": 44,
+      "sex": "female",
+      "reportText": "系统性红斑狼疮随访资料不完整，仅提供ANA阳性和一次普通炎症指标，未提供补体、抗dsDNA、尿蛋白、肌酐或eGFR趋势。",
+      "clinicalInformation": {
+        "symptoms": "资料不完整，无明确新发症状描述。",
+        "basicDiseases": "系统性红斑狼疮。",
+        "other": "缺少关键纵向检验。"
+      },
+      "testResultInfos": [
+        {"systemTestItemName": "ANA", "result": "1:160 阳性", "reportDate": "2026-06-15"},
+        {"systemTestItemName": "CRP", "result": "5 mg/L", "reportDate": "2026-06-15"},
+        {"systemTestItemName": "PCT", "result": "0.03 ng/mL", "reportDate": "2026-06-15"}
+      ]
+    }
+  }
+}

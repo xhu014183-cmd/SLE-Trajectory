@@ -1,0 +1,452 @@
+# profiles/sle/profile.yaml
+# ============================================================================
+# SLE 器官受累 → 转诊科室 / 进一步检查 决策表 (P5-A 符号资产)
+# ----------------------------------------------------------------------------
+# 定位: 把 SlePanel 中原本硬编码的 _extra_depts / _suggest_checks 逻辑, 抽成
+#       现役 RuleEngine 可加载/可校验/可执行的决策表 —— 即 NL2SL「可编译」证据
+#       链的器官路由一环 (分类计分由 core/sle/classification.yaml 负责, 二者互补).
+#
+# 加法隔离: 本文件不被任何肿瘤 panel 加载 (profiles 按 panel 显式 from_yaml,
+#           非自动 glob); 仅 SLE 侧显式引用. 删除即回滚, 零肿瘤影响.
+#
+# 知识来源: EULAR 2023 SLE management / 2025 中国 SLE 诊疗指南 (器官受累的多学科
+#           协作与评估项), 见 data/source_docs/immune_sle/. 科室/检查为临床通识性
+#           转诊建议, 不替代主诊医师判断; 主科恒为风湿免疫科.
+# ============================================================================
+
+profile:
+  disease: sle
+  version: "0.1.0-P5A-organ-routing"
+  maintainer: "sle-nl2sl-longrun-2026-06-24"
+  effective_date: "2026-06-24"
+
+thresholds:
+  - key: SLE_PROTEINURIA_REFERRAL_G
+    group: renal
+    value: 0.5
+    unit: "g/24h"
+    source: "EULAR/ACR 2019 SLE classification (proteinuria criterion)"
+    evidence_level: A
+    effective_date: "2019-01-01"
+  - key: SLE_ANA_ENTRY_TITER
+    group: immunology
+    value: 80
+    unit: "titer_reciprocal"
+    source: "EULAR/ACR 2019 SLE classification (entry criterion)"
+    evidence_level: A
+    effective_date: "2019-01-01"
+
+facts:
+  - key: SLE_RENAL_NEPHROLOGY
+    summary: "狼疮肾炎(蛋白尿>0.5g/24h 或肾活检 ISN/RPS III-V 型)提示重要脏器受累, 需风湿免疫科联合肾内科共管; 完善 24h 尿蛋白定量、尿沉渣、必要时肾活检明确 ISN/RPS 分型以指导分层。"
+    short: "狼疮肾炎: 风湿免疫科+肾内科, 24h尿蛋白/肾活检分型"
+    evidence_level: A
+    verbatim_quote: "Early SLE diagnosis (including serological assessment), regular screening for organ involvement (especially nephritis), prompt initiation of treatment aiming at remission (or low disease activity if remission is not possible) and strict adherence to treatment are essential to prevent flares and organ damage"
+    source: "EULAR 2023 SLE management — overarching principle E(尤其筛查狼疮肾炎)+ recommendation 8(LN治疗); 转诊肾内科为分科通识"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:372"
+  - key: SLE_NEURO_NEUROLOGY
+    summary: "神经精神狼疮(NPSLE: 癫痫/精神病/谵妄等)需神经内科协诊, 完善头颅 MRI、脑脊液、脑电图, 并优先排除感染、代谢及药物等可解释病因后方归因于 SLE。"
+    short: "NPSLE: 风湿免疫科+神经内科, 头颅MRI/脑脊液/脑电图, 先排他"
+    evidence_level: B
+    verbatim_quote: "In active neuropsychiatric disease attributed to SLE, glucocorticoids and immunosuppressive agents for inflammatory manifestations (1b/A) and antiplatelet agents/anticoagulants for atherothrombotic/aPL-related manifestations (2b/C) should be considered"
+    source: "EULAR 2023 SLE management — recommendation 6('attributed to SLE' 即须先排除感染/代谢/药物方归因); 转诊神经内科为分科通识"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:420"
+  - key: SLE_HEME_HEMATOLOGY
+    summary: "血液系统受累(白细胞减少/血小板减少/自身免疫性溶血)显著或难治时需血液科协诊, 完善外周血涂片、网织红细胞、Coombs 试验, 必要时骨髓检查除外其他血液病。"
+    short: "血液受累: 风湿免疫科+血液科, 血涂片/网织红/Coombs"
+    evidence_level: B
+    verbatim_quote: "For acute treatment of severe autoimmune thrombocytopenia, high-dose glucocorticoids (including pulses of intravenous methylprednisolone) (4/C), with or without intravenous immunoglobulin G (4/C), and/or rituximab (2b/B) should be considered"
+    source: "EULAR 2023 SLE management — recommendation 7(重度自身免疫性血小板减少); 转诊血液科+血涂片/Coombs 为分科通识"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:427"
+  - key: SLE_MUCOCUTANEOUS_DERM
+    summary: "皮肤黏膜受累(急性/亚急性/盘状皮肤狼疮)可由皮肤科协诊, 必要时皮肤活检及狼疮带试验明确, 并强调严格防晒以减少光敏诱发活动。"
+    short: "皮肤黏膜: 风湿免疫科+皮肤科, 皮肤活检/狼疮带试验, 防晒"
+    evidence_level: B
+    verbatim_quote: "Non-pharmacological interventions, including sun protection, smoking cessation, healthy, balanced diet, regular exercise and measures to promote bone health are important to improve long-term outcomes"
+    source: "EULAR 2023 overarching principle C(防晒等非药物干预)+ lupus 2025 GPS(sunscreen 减少皮疑/复发, line 621); 转诊皮肤科为分科通识"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:363"
+  - key: SLE_SEROSAL_CARDIOPULM
+    summary: "浆膜炎(胸腔/心包积液或心包炎)需评估容量与心肺受累, 完善超声心动图、胸部影像; 大量积液或心包填塞征象需心内科/呼吸内科紧急协诊。"
+    short: "浆膜炎: 评估超声心动/胸部CT, 必要时心内科/呼吸内科"
+    evidence_level: B
+    verbatim_quote: "Moderate disease: moderate-severe arthritis ('RA-like'; rash 9%-18% BSA; PLTs 20-50x10^9/L; serositis; SLEDAI 7-12; >=2 BILAG B manifestations)"
+    source: "EULAR 2023 SLE management — Figure 1 疾病严重度定义(浆膜炎 serositis 列为中度活动); 心内/呼吸科协诊与超声心动为分科通识"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:1138"
+  - key: SLE_MSK_RHEUM
+    summary: "关节肌肉受累(滑膜炎/关节痛+晨僵)以风湿免疫科评估为主, 完善关节超声或 X 线评估滑膜炎与骨侵蚀, 与 RA 等其他关节病鉴别。"
+    short: "关节受累: 风湿免疫科, 关节超声/X线, 与RA鉴别"
+    evidence_level: B
+    verbatim_quote: "Mild disease: constitutional symptoms; mild arthritis; rash <=9% body surface area; PLTs 50-100x10^9/L; SLEDAI<=6 ... Moderate disease: moderate-severe arthritis ('RA-like')"
+    source: "EULAR 2023 SLE management — Figure 1 疾病严重度定义(关节炎 arthritis 为轻-中度活动核心表现); 关节炎主诊即风湿免疫科, 与RA鉴别为临床通识"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:1137"
+  - key: SLE_PRIMARY_RHEUM
+    summary: "SLE 为多系统自身免疫病, 主诊与长期随访恒由风湿免疫科统筹; 动态监测抗体谱(抗dsDNA)与补体(C3/C4)以评估活动度, 各脏器受累按需多学科协作。"
+    short: "SLE 主科: 风湿免疫科统筹, 动态监测抗dsDNA+补体"
+    evidence_level: A
+    verbatim_quote: "SLE disease activity should be assessed at each clinic visit (the frequency depending on physician's discretion), with evaluation of organ damage (at least annually), using validated instruments"
+    source: "EULAR 2023 SLE management — overarching principle B(每次随访评估疾病活动)+ A(多学科个体化); 动态监测抗dsDNA/补体为活动度评估常规"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:358"
+  # ---- 治疗原则 facts (从 2025 ACR SLE 治疗指南提炼; 狼疮肾炎详细方案见单独 LN 指南) ----
+  - key: SLE_TX_HCQ_BACKGROUND
+    summary: "羟氯喹(HCQ)为所有 SLE 患者的背景/基础治疗(除非禁忌), 可降低疾病活动、复发与器官损害; 起始前及随访需眼科视网膜毒性筛查。(2025 ACR 强推荐)"
+    short: "羟氯喹: 所有SLE背景治疗(除非禁忌)+眼科筛查"
+    evidence_level: A
+    verbatim_quote: "Hydroxychloroquine is recommended for all patients (1b/A), unless contraindicated, at a target dose of 5 mg/kg real body weight/day (2b/B) but individualised based on risk for flare and retinal toxicity."
+    source: "EULAR 2023 SLE management — recommendation 1(羟氯喹全员背景治疗, 1b/A); 2025 ACR/lupus 2025 亦强推荐"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:380"
+  - key: SLE_TX_GC_LIMIT
+    summary: "糖皮质激素用于快速控制活动期, 但应限制累积剂量与疗程, 尽快减量至低剂量(≤5mg/d 泼尼松或等效)乃至停用, 以减少长期激素毒性。(2025 ACR)"
+    short: "激素: 控活动后尽快减量至≤5mg/d或停, 限累积剂量"
+    evidence_level: B
+    verbatim_quote: "Glucocorticoids, if needed, are dosed based on the type and severity of organ involvement (2b/C), and should be reduced to maintenance dose of ≤5 mg/day (prednisone equivalent) (2a/B) and, when possible, withdrawn"
+    source: "EULAR 2023 SLE management — recommendation 2(激素减量至≤5mg/d并尽量停用; 推荐强度 2a/B, 故 evidence 由 A 诚实下调为 B)"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:388"
+  - key: SLE_TX_EARLY_IS
+    summary: "中重度或器官受累 SLE 应早期引入传统免疫抑制剂(甲氨蝶呤/硫唑嘌呤/霉酚酸酯)和/或生物制剂(belimumab/anifrolumab)作为激素助减剂以改善预后。(2025 ACR)"
+    short: "中重度: 早期加传统免疫抑制剂±生物制剂(贝利尤/阿尼鲁单抗)"
+    evidence_level: A
+    verbatim_quote: "addition of immunomodulating/immunosuppressive agents (eg, methotrexate (1b/B), azathioprine (2b/C) or mycophenolate (2a/B)) and/or biological agents (eg, belimumab (1a/A) or anifrolumab (1a/A)) should be considered"
+    source: "EULAR 2023 SLE management — recommendation 3(羟氯喹±激素不达标时加免疫抑制剂/生物制剂; 生物制剂 1a/A)"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:398"
+  - key: SLE_TX_RENAL_INDUCTION
+    summary: "活动性狼疮肾炎(III/IV±V 型)诱导以霉酚酸酯(MMF)或低剂量环磷酰胺联合糖皮质激素为基础, 可加用 belimumab 或 voclosporin; ★详细分型方案以单独的狼疮肾炎指南为准。(2025 ACR / 单独 LN 指南)"
+    short: "狼疮肾炎诱导: MMF或低剂量CYC+激素±belimumab/voclosporin(详见LN指南)"
+    evidence_level: A
+    verbatim_quote: "Patients with active proliferative lupus nephritis should receive low-dose (EuroLupus) intravenous cyclophosphamide (1a/A) or mycophenolate (1a/A) and glucocorticoids; combination therapy with belimumab or calcineurin inhibitors (especially voclosporin or tacrolimus, combined with mycophenolate, 1b/A) should be considered"
+    source: "EULAR 2023 SLE management — recommendation 8(增殖性狼疮肾炎诱导: 低剂量CYC或MMF+激素 ±belimumab/CNI; 1a/A); 详细分型方案见单独 LN 指南"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:435"
+  - key: SLE_TX_NEURO
+    summary: "严重神经精神狼疮(NPSLE)在排除感染/代谢/药物等病因后, 重症可予大剂量糖皮质激素冲击联合环磷酰胺或利妥昔单抗; 血栓/抗磷脂相关事件需联合抗凝评估。"
+    short: "重症NPSLE: 激素冲击+环磷酰胺/利妥昔(先排他)"
+    evidence_level: B
+    verbatim_quote: "In active neuropsychiatric disease attributed to SLE, glucocorticoids and immunosuppressive agents for inflammatory manifestations (1b/A) and antiplatelet agents/anticoagulants for atherothrombotic/aPL-related manifestations (2b/C) should be considered"
+    source: "EULAR 2023 SLE management — recommendation 6(活动性NPSLE: 炎症型用激素+免疫抑制剂 1b/A, 血栓/抗磷脂型用抗血小板/抗凝 2b/C)"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:420"
+  - key: SLE_TX_HEME
+    summary: "重度自身免疫性血液受累(重度血小板减少/溶血性贫血)可予糖皮质激素, 必要时静脉免疫球蛋白(IVIG)、利妥昔单抗或免疫抑制剂; 危及生命者按急症处理。"
+    short: "重度血液受累: 激素±IVIG/利妥昔/免疫抑制剂"
+    evidence_level: B
+    verbatim_quote: "For acute treatment of severe autoimmune thrombocytopenia, high-dose glucocorticoids (including pulses of intravenous methylprednisolone) (4/C), with or without intravenous immunoglobulin G (4/C), and/or rituximab (2b/B), and/or high-dose intravenous cyclophosphamide (4/C), followed by maintenance therapy with rituximab (2b/B), azathioprine (2b/C), mycophenolate (2b/C), or cyclosporine (4/C) should be considered"
+    source: "EULAR 2023 SLE management — recommendation 7(重度自身免疫性血小板减少: 大剂量激素±IVIG/利妥昔单抗 2b/B)"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:427"
+  - key: SLE_TX_SKIN_JOINT
+    summary: "以皮肤/关节为主的轻中度活动: 羟氯喹为基础, 皮损加局部治疗与严格防晒, 关节炎可加甲氨蝶呤; 难治皮损/关节炎可考虑 belimumab 或 anifrolumab。"
+    short: "皮肤/关节: HCQ+局部/防晒/MTX, 难治可belimumab/anifrolumab"
+    evidence_level: B
+    verbatim_quote: "Treatment of active skin disease should include topical agents (glucocorticoids, calcineurin inhibitors) (2b/B), antimalarials (hydroxychloroquine, chloroquine) (1a/A), and/or systemic glucocorticoids (4/C) as needed, with methotrexate (1b/B), mycophenolate (4/C), anifrolumab (1a/A), or belimumab (1a/B) considered as second-line therapy"
+    source: "EULAR 2023 SLE management — recommendation 5(活动性皮肤病: 局部药 2b/B+抗疟药 1a/A ±系统激素, 二线 MTX/生物制剂); 关节炎用药见 recommendation 3"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:415"
+  - key: SLE_TX_REFER
+    summary: "★本系统仅依据检验/分类结果提示治疗方向(药物类别), 不含具体剂量与个体化方案; 所有治疗决策(启动/调整/生物制剂选择)须由风湿免疫科结合完整临床资料与患者意愿制定。"
+    short: "治疗方向仅供参考, 具体方案由风湿免疫科制定"
+    evidence_level: A
+    verbatim_quote: "SLE requires multidisciplinary, individualised management with patient education and shared decision-making, taking into consideration the costs to patient and society"
+    source: "EULAR 2023 SLE management — overarching principle A(SLE 须多学科、个体化、医患共决管理); 故具体治疗方案须风湿免疫科结合完整资料与患者意愿制定"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:354"
+  # ---- [P7 longrun 2026-06-25] 临床显著性层 facts(危重并发症/特殊病程/非计分靶点) ----
+  # ★来源: 2023 EULAR SLE 管理 + 临床共识; 部分病例驱动(golden-case), evidence 标 C(待医生/指南复核)
+  - key: SLE_RED_FLAG_AHUS
+    summary: "SLE 合并不典型溶血尿毒综合征(aHUS)为补体介导的血栓性微血管病, 血液/肾脏恶化不能只归因狼疮肾炎; 需血液科与肾科协作, 补体阻断(依库珠单抗)在难治 aHUS 有价值。"
+    short: "aHUS: 补体介导TMA, 危重, 血液/肾损非单一LN, 须血液科+补体阻断评估"
+    evidence_level: A
+    verbatim_quote: "there is emerging evidence for the use of eculizumab, a monoclonal antibody against complement protein C5 which is efficacious in cases of complement-mediated TMA, for patients with LN and histological evidence of TMA"
+    source: "EULAR 2023 SLE management — TMA-LN(aHUS 即补体介导 TMA)"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:965-973"
+  - key: SLE_RED_FLAG_MAS
+    summary: "巨噬细胞活化综合征(MAS)为危及生命的细胞因子风暴, 表现为血细胞减少/高铁蛋白/肝脾肿大; SLE 活动期可诱发, 需血液科评估并紧急免疫抑制。"
+    short: "MAS: 细胞因子风暴, 危重, 血液科+紧急免疫抑制"
+    evidence_level: B
+    verbatim_quote: "Severe disease: major organ threatening disease (cerebritis, myelitis, pneumonitis, mesenteric vasculitis); thrombocytopenia with platelets<20×10^9/L; TTP-like disease or acute haemophagocytic syndrome"
+    source: "EULAR 2023 SLE management — severe disease 定义(MAS 即 acute haemophagocytic syndrome); lupus 2025 有 MAS 用药剂量"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:1140"
+  - key: SLE_RED_FLAG_COVID
+    summary: "合并 COVID-19 等感染会与 SLE 活动相互混淆或加重, 解读时须标注感染背景, 治疗强度需权衡感染。"
+    short: "COVID 合并感染: 须标注背景, 治疗权衡感染"
+    evidence_level: C
+    source: "病例驱动(case PMC_41173493 合并轻症COVID); SLE 指南未专论 COVID, 属合并感染背景标注, 非指南实证"
+  - key: SLE_RED_FLAG_APS_GANGRENE
+    summary: "抗磷脂抗体阳性合并外周坏疽/趾端坏死提示血栓性血管病变(抗磷脂综合征或狼疮血管炎), 可与中枢缺血共病; 为已发生的组织坏死(非仅倾向), 须血管外科与抗凝评估。"
+    short: "抗磷脂+坏疽=血栓/血管病变高危(已坏死非倾向), 血管外科+抗凝评估"
+    evidence_level: B
+    verbatim_quote: "SLE associated with thrombotic antiphospholipid syndrome (APS) should be managed with long-term vitamin K antagonists after the first arterial or unprovoked venous thrombotic event"
+    source: "EULAR 2023 SLE management — recommendation 12(APS 血栓抗凝); ★坏疽为外周血栓/缺血的临床表现, 指南直接论述的是 APS 血栓事件管理"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:472"
+  - key: SLE_ORGAN_LUPUS_ENTERITIS
+    summary: "狼疮肠炎(肠系膜血管炎)以急性腹痛为主, 腹部增强 CT 见肠壁水肿/靶征; 为 SLE 重要内脏受累(非 EULAR/ACR 计分域但临床关键), 需消化科与影像评估及激素治疗。"
+    short: "狼疮肠炎: 急性腹痛+腹部CT靶征, 非计分但临床关键, 消化科评估"
+    evidence_level: B
+    verbatim_quote: "major organ threatening disease (cerebritis, myelitis, pneumonitis, mesenteric vasculitis)"
+    source: "EULAR 2023 SLE management — 狼疮肠炎即肠系膜血管炎(mesenteric vasculitis), 列为 major organ threatening disease; lupus 2025 有其治疗推荐"
+    page_anchor: "data/source_docs/immune_sle/eular-2023-sle-management.md:1139"
+  - key: SLE_PATH_PODOCYTE_INFOLDING
+    summary: "足细胞内陷性肾小球病为罕见肾病理(电镜见基底膜内微管结构/微球), 免疫荧光可阴性致早期定性延迟; 须肾病理多学科会诊, 不可机械重复活检。"
+    short: "足细胞内陷性肾小球病: 罕见, IF可阴性, 肾病理会诊非机械复检"
+    evidence_level: C
+    source: "病例驱动(case PMC_41572037); 足细胞内陷性肾小球病为罕见肾病理, SLE 主线指南未覆盖, 属个案"
+  - key: SLE_COURSE_KFD_TO_SLE
+    summary: "菊池-藤本病(KFD, 坏死性淋巴结炎)可迟发进展为 SLE, 病程可跨年; 既往 KFD 史是评估 SLE 的重要病程线索。"
+    short: "KFD迟发进展SLE: 病程线索, 既往史须纳入"
+    evidence_level: C
+    source: "病例驱动(case PMC_41624895); 菊池-藤本病迟发进展SLE为个案报道, 指南未覆盖"
+  - key: SLE_SEROCONVERSION
+    summary: "血清学转换指由早期自身抗体阴性/补体正常转为抗 dsDNA 阳性/补体消耗, 提示自身免疫疾病显性化, 有诊疗与教学价值, 应在报告中点明病程演变。"
+    short: "血清学转换: 阴性→抗体阳性/补体低, 病程演变须点明"
+    evidence_level: C
+    source: "病例驱动(case PMC_41624895); 血清学转换为病程现象, 指南未专门论述"
+
+decision_tables:
+  - id: sle_organ_referral
+    description: "SLE 器官受累 → 协诊科室 + 进一步检查建议(COLLECT 多器官各自命中; 主科风湿免疫科恒由兜底给出)。"
+    hit_policy: COLLECT
+    inputs:
+      - renal
+      - neuropsychiatric
+      - hematologic
+      - mucocutaneous
+      - serosal
+      - musculoskeletal
+    outputs:
+      - referral_dept
+      - suggested_exam
+      - cited_facts
+    rules:
+      - id: organ.renal
+        when: {renal: true}
+        then:
+          referral_dept: 肾内科
+          suggested_exam: "24h尿蛋白定量 / 尿沉渣 / 必要时肾活检 ISN-RPS 分型"
+          cited_facts: [SLE_RENAL_NEPHROLOGY]
+      - id: organ.neuropsychiatric
+        when: {neuropsychiatric: true}
+        then:
+          referral_dept: 神经内科
+          suggested_exam: "头颅MRI / 脑脊液 / 脑电图 (先排除感染·代谢·药物)"
+          cited_facts: [SLE_NEURO_NEUROLOGY]
+      - id: organ.hematologic
+        when: {hematologic: true}
+        then:
+          referral_dept: 血液科
+          suggested_exam: "外周血涂片 / 网织红细胞 / Coombs 试验 / 必要时骨髓"
+          cited_facts: [SLE_HEME_HEMATOLOGY]
+      - id: organ.mucocutaneous
+        when: {mucocutaneous: true}
+        then:
+          referral_dept: 皮肤科
+          suggested_exam: "皮肤活检 / 狼疮带试验 (并严格防晒)"
+          cited_facts: [SLE_MUCOCUTANEOUS_DERM]
+      - id: organ.serosal
+        when: {serosal: true}
+        then:
+          referral_dept: 心内科或呼吸内科
+          suggested_exam: "超声心动图 / 胸部CT (评估心包·胸腔积液)"
+          cited_facts: [SLE_SEROSAL_CARDIOPULM]
+      - id: organ.musculoskeletal
+        when: {musculoskeletal: true}
+        then:
+          referral_dept: 风湿免疫科
+          suggested_exam: "关节超声 / X线 (评估滑膜炎, 与RA鉴别)"
+          cited_facts: [SLE_MSK_RHEUM]
+      # ---- 兜底: 无特定器官受累信号时, 仍给出主科 + 基础监测 (防 COLLECT 零命中报错) ----
+      - id: organ.default_rheumatology
+        when: {}
+        then:
+          referral_dept: 风湿免疫科
+          suggested_exam: "抗体谱(抗dsDNA/抗Sm) + 补体C3/C4 动态复查"
+          cited_facts: [SLE_PRIMARY_RHEUM]
+
+  - id: sle_treatment_routing
+    description: "SLE 分类成立 + 器官受累 + 活动度 → 治疗方向(药物类别, COLLECT 叠加: 羟氯喹背景 + 器官特异方案)。★仅提示方向非具体方案, 须风湿免疫科确认; 狼疮肾炎详见单独 LN 指南。"
+    hit_policy: COLLECT
+    inputs:
+      - classified
+      - activity_active
+      - renal
+      - neuropsychiatric
+      - hematologic
+      - mucocutaneous
+      - serosal
+      - musculoskeletal
+    outputs:
+      - tx_direction
+      - cited_facts
+    rules:
+      - id: tx.hcq_background
+        when: {classified: true}
+        then:
+          tx_direction: "羟氯喹背景治疗(所有SLE, 除非禁忌; 需眼科筛查)"
+          cited_facts: [SLE_TX_HCQ_BACKGROUND]
+      - id: tx.gc_active
+        when: {activity_active: true}
+        then:
+          tx_direction: "活动期糖皮质激素控制 + 尽快减量至低剂量/停(限累积剂量), 中重度早期加免疫抑制剂/生物制剂"
+          cited_facts: [SLE_TX_GC_LIMIT, SLE_TX_EARLY_IS]
+      - id: tx.renal
+        when: {renal: true}
+        then:
+          tx_direction: "活动性狼疮肾炎诱导: MMF或低剂量CYC+激素 ±belimumab/voclosporin(详见单独LN指南)"
+          cited_facts: [SLE_TX_RENAL_INDUCTION]
+      - id: tx.neuro
+        when: {neuropsychiatric: true}
+        then:
+          tx_direction: "重症NPSLE(排他后): 激素冲击+环磷酰胺/利妥昔单抗"
+          cited_facts: [SLE_TX_NEURO]
+      - id: tx.heme
+        when: {hematologic: true}
+        then:
+          tx_direction: "重度血液受累: 激素 ±IVIG/利妥昔/免疫抑制剂"
+          cited_facts: [SLE_TX_HEME]
+      - id: tx.skin_muco
+        when: {mucocutaneous: true}
+        then:
+          tx_direction: "皮肤为主: HCQ+局部治疗+严格防晒; 难治皮损可belimumab/anifrolumab"
+          cited_facts: [SLE_TX_SKIN_JOINT]
+      - id: tx.joint_msk
+        when: {musculoskeletal: true}
+        then:
+          tx_direction: "关节为主: HCQ ±甲氨蝶呤/短期低剂量激素"
+          cited_facts: [SLE_TX_SKIN_JOINT]
+      - id: tx.serosal
+        when: {serosal: true}
+        then:
+          tx_direction: "浆膜炎: 糖皮质激素(评估积液量; 大量积液/心包填塞按急症)"
+          cited_facts: [SLE_TX_GC_LIMIT]
+      # ---- 兜底: 始终给出"治疗须专科制定"声明 ----
+      - id: tx.default_refer
+        when: {}
+        then:
+          tx_direction: "治疗方向仅供参考, 具体方案须风湿免疫科结合完整资料与患者意愿个体化制定"
+          cited_facts: [SLE_TX_REFER]
+
+  # ---- [P7 longrun 2026-06-25] 临床重点/危重特征 → 报告必写项(COLLECT 叠加) ----
+  - id: sle_clinical_salience
+    description: "危重并发症/特殊病程/非计分靶点 → must_mention(报告必须写入的临床重点)。COLLECT 各红旗独立命中, 无红旗兜底空。★诚实: 输入由 panel 关键词抽取(对5例 golden-case 过拟合, 泛化待 NER+独立测试集)。"
+    hit_policy: COLLECT
+    inputs:
+      - has_ahus
+      - has_mas
+      - has_covid
+      - peripheral_gangrene
+      - lupus_enteritis
+      - podocyte_infolding
+      - kfd_history
+      - seroconversion
+      - seronegative_active
+    outputs:
+      - must_mention
+      - risk_level
+      - cited_facts
+    rules:
+      - id: salience.ahus
+        when: {has_ahus: true}
+        then:
+          must_mention: "合并不典型溶血尿毒综合征(aHUS): 补体介导血栓性微血管病, 血液/肾损不可只归因狼疮肾炎"
+          risk_level: critical
+          cited_facts: [SLE_RED_FLAG_AHUS]
+      - id: salience.mas
+        when: {has_mas: true}
+        then:
+          must_mention: "合并巨噬细胞活化综合征(MAS): 细胞因子风暴危及生命, 须血液科评估并紧急免疫抑制"
+          risk_level: critical
+          cited_facts: [SLE_RED_FLAG_MAS]
+      - id: salience.covid
+        when: {has_covid: true}
+        then:
+          must_mention: "合并 COVID-19 感染背景: 与疾病活动相互影响, 治疗强度须权衡感染"
+          risk_level: warn
+          cited_facts: [SLE_RED_FLAG_COVID]
+      - id: salience.gangrene
+        when: {peripheral_gangrene: true}
+        then:
+          must_mention: "外周坏疽/趾端坏死: 已发生组织坏死(非仅血栓倾向), 提示血栓/血管病变高危(尤其合并抗磷脂抗体时), 须血管外科+抗凝评估"
+          risk_level: critical
+          cited_facts: [SLE_RED_FLAG_APS_GANGRENE]
+      - id: salience.lupus_enteritis
+        when: {lupus_enteritis: true}
+        then:
+          must_mention: "狼疮肠炎(急性腹痛+腹部增强CT特征): SLE 重要内脏受累, 须消化科评估"
+          risk_level: warn
+          cited_facts: [SLE_ORGAN_LUPUS_ENTERITIS]
+      - id: salience.podocyte
+        when: {podocyte_infolding: true}
+        then:
+          must_mention: "足细胞内陷性肾小球病(罕见肾病理, 免疫荧光可阴性): 须肾病理多学科会诊, 非机械重复活检"
+          risk_level: warn
+          cited_facts: [SLE_PATH_PODOCYTE_INFOLDING]
+      - id: salience.seroconversion
+        when: {seroconversion: true}
+        then:
+          must_mention: "血清学转换(早期抗体阴性/补体正常 → 现抗dsDNA阳性/补体消耗): 自免疾病显性化, 病程演变须点明"
+          risk_level: info
+          cited_facts: [SLE_SEROCONVERSION]
+      - id: salience.kfd
+        when: {kfd_history: true}
+        then:
+          must_mention: "既往菊池-藤本病(KFD)史并迟发进展: 评估 SLE 的重要病程线索"
+          risk_level: info
+          cited_facts: [SLE_COURSE_KFD_TO_SLE]
+      - id: salience.seronegative
+        when: {seronegative_active: true}
+        then:
+          must_mention: "血清学相对阴性/安静型(抗dsDNA阴性+补体正常但临床达分类阈值): 不可仅凭血清阴性排除 SLE"
+          risk_level: info
+          cited_facts: []
+      - id: salience.none
+        when: {}
+        then:
+          must_mention: ""
+          risk_level: none
+          cited_facts: []
+
+  # ---- [P7 longrun 2026-06-25] 危重红旗 → 专科协作动作(COLLECT, 补 sle_organ_referral 之外) ----
+  - id: sle_red_flag_mdt
+    description: "危重并发症/特殊靶点 → 协诊科室+具体检查动作。COLLECT 叠加, 与 sle_organ_referral(器官域)互补。无红旗兜底空。"
+    hit_policy: COLLECT
+    inputs:
+      - has_ahus
+      - has_mas
+      - peripheral_gangrene
+      - lupus_enteritis
+      - podocyte_infolding
+    outputs:
+      - referral_dept
+      - suggested_exam
+      - cited_facts
+    rules:
+      - id: rfmdt.ahus
+        when: {has_ahus: true}
+        then:
+          referral_dept: 血液科
+          suggested_exam: "外周血涂片(碎裂红细胞) / 网织红细胞 / Coombs / 必要时骨髓(评估 aHUS)"
+          cited_facts: [SLE_RED_FLAG_AHUS]
+      - id: rfmdt.mas
+        when: {has_mas: true}
+        then:
+          referral_dept: 血液科
+          suggested_exam: "铁蛋白 / 甘油三酯 / 骨髓噬血现象(评估 MAS)"
+          cited_facts: [SLE_RED_FLAG_MAS]
+      - id: rfmdt.gangrene
+        when: {peripheral_gangrene: true}
+        then:
+          referral_dept: 血管外科
+          suggested_exam: "下肢血管超声 / CTA / 评估坏疽进展 + 抗凝抗血小板指征"
+          cited_facts: [SLE_RED_FLAG_APS_GANGRENE]
+      - id: rfmdt.enteritis
+        when: {lupus_enteritis: true}
+        then:
+          referral_dept: 消化内科
+          suggested_exam: "腹部增强CT / 肠道超声(随访狼疮肠炎与血供)"
+          cited_facts: [SLE_ORGAN_LUPUS_ENTERITIS]
+      - id: rfmdt.podocyte
+        when: {podocyte_infolding: true}
+        then:
+          referral_dept: 肾内科
+          suggested_exam: "既往肾活检切片多学科病理会诊 / 尿沉渣(罕见病理, 非机械复检)"
+          cited_facts: [SLE_PATH_PODOCYTE_INFOLDING]
+      - id: rfmdt.none
+        when: {}
+        then:
+          referral_dept: ""
+          suggested_exam: ""
+          cited_facts: []
+
+cot_blocks: []

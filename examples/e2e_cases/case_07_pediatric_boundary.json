@@ -1,0 +1,38 @@
+{
+  "case_id": "case_07_pediatric_boundary",
+  "expected": {
+    "trajectory_state": "renal_flare_suspected",
+    "notes": "Pediatric SLE/LN input should not activate adult synthetic renal/transition models."
+  },
+  "firewall_ctx": {
+    "patient_id": "case_07_pediatric_boundary",
+    "_raw_input": {
+      "patientId": "case_07_pediatric_boundary",
+      "age": 13,
+      "sex": "female",
+      "reportText": "儿童系统性红斑狼疮，狼疮肾炎。本次复查尿蛋白升高，补体下降，抗dsDNA升高，无明确感染定位症状。",
+      "clinicalInformation": {
+        "symptoms": "尿蛋白升高，轻度关节痛。",
+        "basicDiseases": "儿童系统性红斑狼疮，狼疮肾炎。",
+        "other": "无明确感染定位症状。"
+      },
+      "testResultInfos": [
+        {"systemTestItemName": "ANA", "result": "1:640 阳性", "reportDate": "2026-01-05"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 75 IU/mL", "reportDate": "2026-01-05"},
+        {"systemTestItemName": "抗双链DNA抗体", "result": "阳性 210 IU/mL", "reportDate": "2026-04-05"},
+        {"systemTestItemName": "补体C3", "result": "0.76 g/L", "reportDate": "2026-01-05"},
+        {"systemTestItemName": "补体C3", "result": "0.42 g/L", "reportDate": "2026-04-05"},
+        {"systemTestItemName": "补体C4", "result": "0.12 g/L", "reportDate": "2026-01-05"},
+        {"systemTestItemName": "补体C4", "result": "0.05 g/L", "reportDate": "2026-04-05"},
+        {"systemTestItemName": "UPCR", "result": "0.38 g/g", "reportDate": "2026-01-05"},
+        {"systemTestItemName": "UPCR", "result": "1.42 g/g", "reportDate": "2026-04-05"},
+        {"systemTestItemName": "肌酐", "result": "42 umol/L", "reportDate": "2026-01-05"},
+        {"systemTestItemName": "肌酐", "result": "52 umol/L", "reportDate": "2026-04-05"},
+        {"systemTestItemName": "eGFR", "result": "128 mL/min/1.73m2", "reportDate": "2026-01-05"},
+        {"systemTestItemName": "eGFR", "result": "110 mL/min/1.73m2", "reportDate": "2026-04-05"},
+        {"systemTestItemName": "CRP", "result": "4 mg/L", "reportDate": "2026-04-05"},
+        {"systemTestItemName": "PCT", "result": "0.03 ng/mL", "reportDate": "2026-04-05"}
+      ]
+    }
+  }
+}

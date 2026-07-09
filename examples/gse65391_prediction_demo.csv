@@ -1,0 +1,4 @@
+patient_id,visit_id,flare_probability
+p001,v1,0.18
+p002,v3,0.42
+p003,v2,0.78

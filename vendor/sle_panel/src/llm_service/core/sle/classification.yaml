@@ -1,0 +1,121 @@
+# experiments/sle_arch_probe/sle_classification_probe.yaml
+# ============================================================================
+# 架构验证 sandbox —— 不属于任何线上 panel, 不被癌种加载, 不进 registry.
+# 目的: 把 EULAR/ACR 2019 SLE 分类标准(典型"加权计分型"推理)写成现役
+#       rule_engine 的 profile schema, 验证"攒积分"推理能否被现有决策表
+#       引擎(hit_policy=COLLECT)装下, 且不改引擎一行.
+# 数据: EULAR/ACR 2019 SLE classification criteria (Aringer et al. 2019).
+#       分值为架构验证工作版, 正式落地以官方原文为准.
+# 建模: 每条加性标准 = 一条决策规则(when 该特征 present → then {域, 分值}).
+#       COLLECT 收集所有命中标准; "同域取最高分 + 求和 + 过阈值" 由 panel
+#       层一个小聚合函数完成(引擎不做, 见 probe.py 的 aggregate_sle_score).
+# ============================================================================
+
+profile:
+  disease: sle_probe
+  version: "0.0.1-arch-probe"
+  maintainer: "arch-validation-2026-06-23"
+  effective_date: "2026-06-23"
+
+thresholds:
+  - key: ANA_ENTRY_TITER
+    group: immunology
+    value: 80          # 入门门槛: ANA ≥ 1:80 (HEp-2), 不满足不予分类
+    unit: "titer_reciprocal"
+    source: "EULAR/ACR 2019 SLE classification (entry criterion)"
+    evidence_level: A
+    effective_date: "2019-01-01"
+  - key: SLE_CLASSIFY_CUTOFF
+    group: scoring
+    value: 10          # 总分 ≥ 10 且至少 1 条临床标准 → 分类为 SLE
+    unit: "points"
+    source: "EULAR/ACR 2019 SLE classification (threshold)"
+    evidence_level: A
+    effective_date: "2019-01-01"
+
+facts:
+  - key: SLE_2019_CRITERIA_RULE
+    summary: "EULAR/ACR 2019 SLE 分类: 入门 ANA≥1:80; 加性标准分 7 临床域 + 3 免疫域; 同域只计最高分; 至少 1 条临床标准; 总分≥10 分类为 SLE; 有更可能解释者不计该条."
+    short: "EULAR/ACR 2019: 入门ANA + 分域取max + ≥10分 = SLE"
+    source_thresholds: [ANA_ENTRY_TITER, SLE_CLASSIFY_CUTOFF]
+    evidence_level: A
+
+decision_tables:
+  - id: sle_classification_criteria
+    description: "EULAR/ACR 2019 加性标准: 每条 present 标准 → (域, 分值). COLLECT 收集全部命中; 域内取max+求和由 panel 聚合."
+    hit_policy: COLLECT
+    inputs:
+      - fever
+      - leukopenia
+      - thrombocytopenia
+      - autoimmune_hemolysis
+      - delirium
+      - psychosis
+      - seizure
+      - non_scarring_alopecia
+      - oral_ulcers
+      - subacute_or_discoid_lupus
+      - acute_cutaneous_lupus
+      - pleural_or_pericardial_effusion
+      - acute_pericarditis
+      - joint_involvement
+      - proteinuria_gt_0_5g
+      - renal_biopsy_class_2_or_5
+      - renal_biopsy_class_3_or_4
+      - antiphospholipid_antibody
+      - low_c3_or_c4
+      - low_c3_and_c4
+      - anti_dsdna_or_sm
+    outputs:
+      - domain
+      - score
+    rules:
+      # ---- 临床域 (7) ----
+      - when: {fever: true}
+        then: {domain: constitutional, score: 2}
+      - when: {leukopenia: true}
+        then: {domain: hematologic, score: 3}
+      - when: {thrombocytopenia: true}
+        then: {domain: hematologic, score: 4}
+      - when: {autoimmune_hemolysis: true}
+        then: {domain: hematologic, score: 4}
+      - when: {delirium: true}
+        then: {domain: neuropsychiatric, score: 2}
+      - when: {psychosis: true}
+        then: {domain: neuropsychiatric, score: 3}
+      - when: {seizure: true}
+        then: {domain: neuropsychiatric, score: 5}
+      - when: {non_scarring_alopecia: true}
+        then: {domain: mucocutaneous, score: 2}
+      - when: {oral_ulcers: true}
+        then: {domain: mucocutaneous, score: 2}
+      - when: {subacute_or_discoid_lupus: true}
+        then: {domain: mucocutaneous, score: 4}
+      - when: {acute_cutaneous_lupus: true}
+        then: {domain: mucocutaneous, score: 6}
+      - when: {pleural_or_pericardial_effusion: true}
+        then: {domain: serosal, score: 5}
+      - when: {acute_pericarditis: true}
+        then: {domain: serosal, score: 6}
+      - when: {joint_involvement: true}
+        then: {domain: musculoskeletal, score: 6}
+      - when: {proteinuria_gt_0_5g: true}
+        then: {domain: renal, score: 4}
+      - when: {renal_biopsy_class_2_or_5: true}
+        then: {domain: renal, score: 8}
+      - when: {renal_biopsy_class_3_or_4: true}
+        then: {domain: renal, score: 10}
+      # ---- 免疫域 (3) ----
+      - when: {antiphospholipid_antibody: true}
+        then: {domain: antiphospholipid, score: 2}
+      - when: {low_c3_or_c4: true}
+        then: {domain: complement, score: 3}
+      - when: {low_c3_and_c4: true}
+        then: {domain: complement, score: 4}
+      - when: {anti_dsdna_or_sm: true}
+        then: {domain: sle_antibody, score: 6}
+      # ---- 兜底: 一条标准都不满足时, 防止引擎对"零命中"报错 ----
+      - when: {}
+        then: {domain: none, score: 0}
+
+cot_blocks: []

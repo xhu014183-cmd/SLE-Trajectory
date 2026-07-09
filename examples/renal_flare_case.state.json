@@ -1,0 +1,91 @@
+{
+  "disease": "SLE",
+  "trajectory_state": "renal_flare_suspected",
+  "confidence": "high",
+  "evidence": [
+    {
+      "type": "serology",
+      "finding": "anti-dsDNA rising",
+      "clinical_meaning": "supports increased SLE activity",
+      "value_summary": "136 -> 248 IU/mL"
+    },
+    {
+      "type": "complement",
+      "finding": "C3 decreasing",
+      "clinical_meaning": "supports immune-complex activity",
+      "value_summary": "0.62 -> 0.41 g/L"
+    },
+    {
+      "type": "complement",
+      "finding": "C4 decreasing",
+      "clinical_meaning": "supports immune-complex activity",
+      "value_summary": "0.11 -> 0.06 g/L"
+    },
+    {
+      "type": "renal",
+      "finding": "UPCR above threshold and rising",
+      "clinical_meaning": "supports possible active renal involvement",
+      "value_summary": "0.83 -> 2.35 g/g"
+    },
+    {
+      "type": "renal",
+      "finding": "creatinine rising",
+      "clinical_meaning": "suggests worsening renal function and requires confirmation",
+      "value_summary": "74 -> 96 umol/L"
+    },
+    {
+      "type": "renal",
+      "finding": "eGFR decreasing",
+      "clinical_meaning": "supports renal function decline",
+      "value_summary": "98 -> 76 mL/min/1.73m2"
+    }
+  ],
+  "contradicting_evidence": [],
+  "missing_evidence": [
+    "urine sediment not provided"
+  ],
+  "infection_overlap": {
+    "status": "unlikely",
+    "reason": [
+      "PCT is not elevated",
+      "no fever, positive culture, pyuria, or localizing infection signal was provided"
+    ]
+  },
+  "differential": [
+    {
+      "diagnosis": "active lupus nephritis or renal flare",
+      "likelihood": "high",
+      "reason": "serologic activity is accompanied by worsening proteinuria and renal function trend"
+    },
+    {
+      "diagnosis": "non-renal SLE flare",
+      "likelihood": "moderate",
+      "reason": "non-renal symptoms may coexist, but renal signals dominate the current trajectory"
+    },
+    {
+      "diagnosis": "infection mimic or infection overlap",
+      "likelihood": "low",
+      "reason": "infection should be reassessed if fever, cultures, PCT, pyuria, or localizing signs become positive"
+    }
+  ],
+  "next_gate": [
+    "repeat UPCR or 24h urine protein",
+    "urine sediment microscopy",
+    "repeat serum creatinine and eGFR",
+    "repeat anti-dsDNA and C3/C4",
+    "nephrology evaluation",
+    "consider renal biopsy if persistent threshold-level proteinuria or unexplained renal dysfunction"
+  ],
+  "render_targets": [
+    "病程总结与趋势分析",
+    "可能性最高的诊断",
+    "风险预警",
+    "建议进一步检查"
+  ],
+  "do_not_say": [
+    "do not confirm lupus nephritis flare solely from labs",
+    "do not exclude infection solely from low PCT if clinical suspicion exists",
+    "do not recommend medication dose changes directly",
+    "do not invent biopsy, culture, imaging, or treatment-response facts"
+  ]
+}

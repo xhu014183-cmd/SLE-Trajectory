@@ -1,0 +1,93 @@
+# SLE trajectory state rules.
+# This file is documentation-first. The current Python MVP mirrors these rules
+# directly without requiring a YAML dependency.
+
+states:
+  remission_or_low_activity:
+    description: "No clear serologic or organ activity signal."
+    report_label_zh: "缓解或低活动度"
+
+  serologic_activity:
+    description: "Serologic worsening without enough organ evidence."
+    report_label_zh: "血清学活动"
+    triggers:
+      any:
+        - anti_dsDNA_rising
+        - complement_decreasing
+      required_absence:
+        - renal_worsening
+        - severe_organ_signal
+
+  non_renal_flare_likely:
+    description: "Clinical flare signal without renal-dominant deterioration."
+    report_label_zh: "非肾脏活动可能"
+    triggers:
+      any:
+        - rash_active
+        - arthritis_active
+        - serositis_active
+      supportive:
+        - anti_dsDNA_rising
+        - complement_decreasing
+
+  renal_flare_suspected:
+    description: "Renal worsening plus lupus activity support."
+    report_label_zh: "疑似狼疮肾炎活动或加重"
+    triggers:
+      any:
+        - proteinuria_increasing
+        - upcr_above_threshold
+        - creatinine_rising
+        - egfr_decreasing
+        - active_urine_sediment
+      supportive:
+        - anti_dsDNA_rising
+        - complement_decreasing
+        - known_lupus_nephritis
+
+  severe_organ_threatening_flare:
+    description: "Organ-threatening SLE activity warning."
+    report_label_zh: "重度器官威胁性活动警示"
+    triggers:
+      any:
+        - neurologic_signal
+        - pulmonary_hemorrhage_signal
+        - platelet_severe_low
+        - rapidly_worsening_kidney_function
+
+  infection_mimic_or_overlap:
+    description: "Infection may mimic flare or coexist with flare."
+    report_label_zh: "感染模拟或感染合并活动需鉴别"
+    triggers:
+      any:
+        - pct_elevated
+        - culture_positive
+        - fever_with_high_crp
+        - pyuria_or_localizing_infection
+
+thresholds:
+  anti_dsDNA_relative_rise: 0.30
+  complement_relative_drop: 0.20
+  upcr_renal_threshold_g_g: 0.50
+  upcr_relative_rise: 0.50
+  creatinine_relative_rise: 0.25
+  egfr_relative_drop: 0.20
+  pct_infection_threshold_ng_ml: 0.50
+  crp_high_mg_l: 50
+  platelet_severe_low_10e9_l: 50
+
+next_gates:
+  renal_flare_suspected:
+    - repeat UPCR or 24h urine protein
+    - urine sediment microscopy
+    - repeat serum creatinine and eGFR
+    - repeat anti-dsDNA and C3/C4
+    - nephrology evaluation
+    - consider renal biopsy if persistent threshold-level proteinuria or unexplained renal dysfunction
+
+  infection_mimic_or_overlap:
+    - repeat CRP and PCT if clinically indicated
+    - blood and urine cultures when febrile or infection suspected
+    - chest imaging if respiratory symptoms are present
+    - review immunosuppressive exposure
+    - avoid attributing fever to flare until infection is assessed
