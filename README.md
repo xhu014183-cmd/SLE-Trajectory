@@ -30,6 +30,8 @@ This project explores a middle path:
 
 ## One-Minute Architecture
 
+![SLE trajectory reasoning architecture](docs/assets/architecture.png)
+
 ```mermaid
 flowchart TD
     A[Host JSON] --> B[Fact Extraction]
@@ -135,6 +137,7 @@ sle-trajectory-reasoning/
 |-- prompts/                 # LLM report rendering prompt
 |-- schemas/                 # JSON contracts
 |-- scripts/                 # training, e2e, RAG, and PubMed helper scripts
+|-- apps/                    # optional visual demos
 |-- src/                     # trajectory engine, adapters, ML inference
 |-- tests/                   # unit and integration tests
 `-- vendor/sle_panel/        # minimal SLE panel snapshot used by this prototype
@@ -216,6 +219,22 @@ build/e2e/sle_renal_demo/
 This is the easiest way to inspect what the system receives, what the small
 models output, what the decision tables output, what prompt is sent to the LLM,
 and what final report is produced.
+
+## Visual Demo
+
+The optional Streamlit demo shows the same pipeline in a browser. It is useful
+for walking through one case at a time: raw JSON, extracted facts, trajectory,
+ML overlay, decision-table output, LLM prompt, and final report.
+
+```powershell
+pip install -r requirements.txt
+pip install -r requirements-demo.txt
+streamlit run .\apps\streamlit_demo.py
+```
+
+By default, the demo does not call a live LLM. To enable LLM rendering, set
+`LLM_BASE_URL`, `LLM_MODEL_NAME`, and `LLM_API_KEY`, then check "Call configured
+LLM" in the sidebar.
 
 ## Example E2E Output
 
