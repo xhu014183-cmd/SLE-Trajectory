@@ -4,38 +4,114 @@ This repository is a standalone research and engineering prototype for applying
 the sepsis-style deterioration trajectory idea to systemic lupus erythematosus
 (SLE) report reasoning.
 
-The core design is:
+The central idea is simple: do not ask an LLM to "reason medically" from raw
+case text by itself. First convert the case into structured facts, estimate a
+bounded disease trajectory state, combine that state with deterministic
+decision-table outputs, and only then ask the LLM to render a readable report.
 
-```text
-host input JSON
-  -> SLE panel fact extraction
-  -> deterministic trajectory state engine
-  -> fact-gated small ML overlays
-  -> decision-table routing
-  -> structured anchor
-  -> LLM report rendering
-  -> safety guardrails
+## Why This Project?
+
+Pure LLM solutions can produce fluent text, but they are difficult to audit when
+the important signal is a numeric trend: rising proteinuria, falling complement,
+new creatinine change, infection overlap, or organ-threatening involvement.
+Traditional rule tables are auditable, but they often behave like snapshots and
+can miss the meaning of a time series.
+
+This project explores a middle path:
+
+| Design choice | What it means |
+|---|---|
+| Deterministic backbone | Stable rules produce the base trajectory state and safety gates. |
+| Explainable inference | Evidence, missing evidence, contradictions, and next evidence gates are serialized. |
+| Auditable outputs | Every end-to-end run writes intermediate files before the final report. |
+| Bounded generation | The LLM receives a structured anchor and must not invent clinical facts. |
+| Modular ML overlays | Small models add probabilities or review signals without replacing the rule backbone. |
+| Population boundaries | Pediatric, adult, and unknown-age data paths are kept separate where possible. |
+
+## One-Minute Architecture
+
+```mermaid
+flowchart TD
+    A[Host JSON] --> B[Fact Extraction]
+    B --> C[Rule Trajectory Engine]
+    C --> D1[ML Overlay]
+    C --> D2[Decision Table]
+    D1 --> E[Structured Anchor]
+    D2 --> E
+    E --> F[LLM Renderer]
+    F --> G[Safety Guardrails]
+    G --> H[Final Report]
 ```
 
 The model layer does not write prose. It produces a controlled intermediate
 state. The LLM layer only renders that state into a readable medical report and
 must not create new clinical facts.
 
-## Status
+## Pipeline View
+
+```mermaid
+flowchart LR
+    A[01 raw host input] --> B[02 extracted facts]
+    B --> C[03 trajectory case]
+    C --> D[04 small model output]
+    C --> E[05 decision table output]
+    D --> F[06 report framework]
+    E --> F
+    F --> G[07 structured anchor]
+    G --> H[08 LLM prompt]
+    H --> I[10 final report]
+    I --> J[11 safety check]
+```
+
+The demo pipeline is intentionally file-based. It lets reviewers inspect the
+exact input, extracted facts, model output, decision-table output, prompt, final
+report, and post-generation safety checks.
+
+## What Runs Today
+
+The current system demonstrates:
+
+- structured SLE fact extraction from host-style JSON
+- deterministic longitudinal trajectory reasoning
+- fact-gated model routing from available evidence
+- small ML overlays serialized into `T_trajectory`
+- decision-table cooperation for structured report suggestions
+- auditable LLM prompt construction
+- final report safety sanitization
 
 This is not a clinically validated diagnostic or prediction product. Current
 models are engineering baselines built from public, weak, synthetic, or
-semi-curated data sources. They are useful for demonstrating the pipeline shape:
+semi-curated data sources. Do not use the outputs as medical advice, treatment
+guidance, or validated clinical prediction.
 
-- structured SLE fact extraction
-- longitudinal trend reasoning
-- model routing from available facts
-- risk overlay serialization into `T_trajectory`
-- decision-table cooperation
-- auditable LLM prompt and output guardrails
+## Current Model Layer
 
-Do not use the outputs as medical advice, treatment guidance, or validated
-clinical prediction.
+| Layer | Model family | Input | Output | Current status |
+|---|---|---|---|---|
+| Rule trajectory engine | Deterministic rules | Extracted SLE facts and lab trends | Base `trajectory_state`, evidence, missing evidence, next gates | Implemented |
+| Structured trajectory overlay | Logistic Regression, XGBoost | Structured fact features from PubMed case reports | Predicted trajectory state and probabilities | Implemented as weak-label engineering baseline |
+| Binary risk overlays | Logistic Regression | Structured fact features | Infection-overlap and severe-organ-threat probabilities | Implemented as weak-label engineering baseline |
+| Synthetic transition models | Logistic Regression | Simulated longitudinal lab/event features | 90-day renal, infection, and severe transition probabilities | Implemented for pipeline demonstration |
+| Pediatric flare reference | Logistic Regression with gene-expression feature selection | GSE65391 pediatric/pediatric-onset SLE expression matrix | 90-day general flare probability | Implemented; not adult renal trajectory |
+| Future plug-ins | Random Forest, LightGBM | Same structured feature contract | Alternative calibrated risk overlays | Planned, not trained in the current public repo |
+
+All model outputs must be converted back into the same trajectory schema before
+the report layer sees them.
+
+## Benchmark Snapshot
+
+These numbers are engineering smoke tests and weak-label baselines, not clinical
+validation.
+
+| Evaluation | Data | Model | Metric | Current result | Caveat |
+|---|---|---|---|---|---|
+| Unit/integration tests | Repo examples and synthetic fixtures | Rule engine, adapters, guardrails | Test suite | 38 tests passed | Verifies code behavior, not clinical validity |
+| PubMed external trajectory test | 300 weak/semi-curated train cases, 50 held-out PubMed cases | XGBoost structured trajectory classifier | Accuracy / weighted F1 | 0.80 / 0.801 | Case reports are biased toward unusual or severe presentations |
+| PubMed external trajectory test | Same split | Logistic Regression structured trajectory classifier | Accuracy / weighted F1 | 0.70 / 0.709 | Weak labels and small held-out set |
+| Synthetic renal transition | 720 simulated longitudinal rows | Logistic Regression transition model | AUROC / AUPRC / Brier | 0.677 / 0.300 / 0.248 | Demonstrates transition plumbing only |
+| Synthetic infection transition | 720 simulated longitudinal rows | Logistic Regression transition model | AUROC / AUPRC / Brier | 0.515 / 0.159 / 0.240 | Synthetic infection signal is intentionally weak |
+| Synthetic severe transition | 720 simulated longitudinal rows | Logistic Regression transition model | AUROC / AUPRC / Brier | 0.757 / 0.109 / 0.219 | Rare positive class |
+| GSE65391 pediatric pre-flare | 440 pediatric/pediatric-onset SLE expression samples | Logistic Regression + top gene features | AUROC / AUPRC / Brier | 0.556 / 0.179 / 0.267 | Pediatric general flare reference, not adult renal trajectory |
 
 ## What This Project Is Not
 
