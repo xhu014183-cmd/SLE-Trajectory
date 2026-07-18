@@ -1,7 +1,5 @@
-# Runtime for the standalone trajectory engine uses only Python stdlib.
-#
-# Optional packages for validating host framework vendor snapshot imports:
-loguru
-PyYAML
-pydantic
-requests
+# Core dependencies for the host-panel integration and auditable E2E demo.
+# The standalone trajectory engine in src/sle_state_engine.py uses only stdlib.
+PyYAML>=6.0,<7
+pydantic>=2.7,<3
+requests>=2.32,<3

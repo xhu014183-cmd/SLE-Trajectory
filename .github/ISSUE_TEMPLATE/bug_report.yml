@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a reproducible problem using synthetic or public example data.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include PHI, patient identifiers, credentials, private datasets, or restricted guideline text.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Provide the command and the smallest synthetic/public input that reproduces the issue.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, Python version, installation command, and relevant optional extras.
+      placeholder: "Windows 11, Python 3.12, python -m pip install -e ."
+    validations:
+      required: true
+  - type: textarea
+    id: audit
+    attributes:
+      label: Relevant audit output
+      description: Paste only the minimum non-sensitive state, routing, or safety-check fields.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Data safety
+      options:
+        - label: I confirm this report contains no PHI, patient identifiers, secrets, private data, or restricted content.
+          required: true

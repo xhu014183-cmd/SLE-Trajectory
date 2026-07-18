@@ -148,8 +148,38 @@ def demo_firewall_ctx() -> dict[str, Any]:
     }
 
 
+def normalize_demo_payload(payload: Any) -> dict[str, Any]:
+    """Accept a batch example, a firewall context, or a raw host payload."""
+    if not isinstance(payload, dict):
+        raise ValueError("Demo input must be a JSON object.")
+
+    firewall_ctx = payload.get("firewall_ctx")
+    if isinstance(firewall_ctx, dict):
+        if not isinstance(firewall_ctx.get("_raw_input"), dict):
+            raise ValueError("firewall_ctx must contain a JSON object at _raw_input.")
+        return firewall_ctx
+
+    if "_raw_input" in payload:
+        if not isinstance(payload.get("_raw_input"), dict):
+            raise ValueError("_raw_input must be a JSON object.")
+        return payload
+
+    patient_id = payload.get("patient_id") or payload.get("patientId") or "sle_demo_case"
+    return {"patient_id": str(patient_id), "_raw_input": payload}
+
+
+def load_demo_input(path: Path) -> dict[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8-sig"))
+    return normalize_demo_payload(payload)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run one auditable SLE end-to-end demo case.")
+    parser.add_argument(
+        "--input",
+        type=Path,
+        help="Optional batch example, firewall context, or raw host JSON. Uses the built-in renal case by default.",
+    )
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--no-llm", action="store_true", help="Do not call a live OpenAI-compatible LLM.")
     args = parser.parse_args()
@@ -160,7 +190,7 @@ def main() -> int:
     out_dir = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    firewall_ctx = demo_firewall_ctx()
+    firewall_ctx = load_demo_input(args.input) if args.input else demo_firewall_ctx()
     panel = SlePanel()
     facts = panel.extract_facts(firewall_ctx, "")
     extracted = facts.extracted
@@ -200,13 +230,13 @@ def main() -> int:
     write_text(out_dir / "08_llm_prompt.md", render_messages_markdown(messages))
     write_json(out_dir / "09_llm_call_status.json", {k: v for k, v in llm_payload.items() if k != "content"})
     write_text(out_dir / "10_final_report.md", final_report.rstrip() + "\n")
-    write_json(
-        out_dir / "11_final_report_safety_check.json",
-        check_final_report_safety(
-            final_report,
-            allow_guideline_drug_background=allow_drug_background,
-        ),
+    infection_status = (trajectory.get("infection_overlap") or {}).get("status")
+    safety = check_final_report_safety(
+        final_report,
+        allow_guideline_drug_background=allow_drug_background,
+        require_infection_unlikely_statement=infection_status == "unlikely",
     )
+    write_json(out_dir / "11_final_report_safety_check.json", safety)
     write_text(
         out_dir / "00_e2e_summary.md",
         render_summary(firewall_ctx, extracted, trajectory, model_payload, decision_payload, messages, llm_payload, final_report),
@@ -217,8 +247,9 @@ def main() -> int:
     print(f"model_selected: {model_payload.get('routing', {}).get('selected')}")
     print(f"renal_flare_probability: {model_payload.get('prediction', {}).get('prob_renal_flare')}")
     print(f"llm_status: {llm_payload.get('status')}")
+    print(f"safety_passed: {safety.get('passed')}")
     print(f"summary: {(out_dir / '00_e2e_summary.md').resolve()}")
-    return 0
+    return 0 if safety.get("passed") else 2
 
 
 def build_model_payload(
@@ -597,10 +628,17 @@ def _sanitize_treatment_section(report: str) -> str:
     return prefix.rstrip() + "\n\n" + safe_section
 
 
-def call_llm(messages: list[dict[str, str]], *, disabled: bool) -> dict[str, Any]:
-    base_url = clean_base_url(os.environ.get("LLM_BASE_URL") or DEFAULT_LLM_BASE_URL)
-    model = os.environ.get("LLM_MODEL_NAME") or os.environ.get("MODEL_NAME") or DEFAULT_LLM_MODEL
-    api_key = os.environ.get("LLM_API_KEY") or os.environ.get("API_KEY") or "EMPTY"
+def call_llm(
+    messages: list[dict[str, str]],
+    *,
+    disabled: bool,
+    base_url: str | None = None,
+    model: str | None = None,
+    api_key: str | None = None,
+) -> dict[str, Any]:
+    base_url = clean_base_url(base_url or os.environ.get("LLM_BASE_URL") or DEFAULT_LLM_BASE_URL)
+    model = model or os.environ.get("LLM_MODEL_NAME") or os.environ.get("MODEL_NAME") or DEFAULT_LLM_MODEL
+    api_key = api_key or os.environ.get("LLM_API_KEY") or os.environ.get("API_KEY") or "EMPTY"
     if disabled:
         return {
             "status": "disabled",

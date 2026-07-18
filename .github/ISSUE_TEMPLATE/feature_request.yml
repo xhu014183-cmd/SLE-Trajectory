@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose an auditable research or engineering improvement.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Research or engineering use case
+      description: Describe the workflow gap and who it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Explain the desired inputs, outputs, and audit artifacts.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Evidence and safety boundaries
+      description: Identify population, data provenance, clinical limitations, and guardrail implications.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Data safety
+      options:
+        - label: I confirm this request contains no PHI, patient identifiers, secrets, private data, or restricted content.
+          required: true

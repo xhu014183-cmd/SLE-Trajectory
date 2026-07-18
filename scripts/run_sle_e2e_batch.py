@@ -42,6 +42,11 @@ def main() -> int:
     parser.add_argument("--case-glob", default="*.json")
     parser.add_argument("--no-llm", action="store_true", help="Do not call a live OpenAI-compatible LLM.")
     parser.add_argument("--limit", type=int, default=0, help="Optional max number of cases.")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Exit non-zero when an expected state differs or a report safety check fails.",
+    )
     args = parser.parse_args()
 
     os.environ.setdefault("SLE_TRAJECTORY_MODEL_ENABLED", "true")
@@ -69,6 +74,13 @@ def main() -> int:
     write_batch_outputs(args.out_dir, rows, case_paths, no_llm=args.no_llm)
     print(f"Batch artifacts written to: {args.out_dir.resolve()}")
     print(f"Summary: {(args.out_dir / 'batch_summary.md').resolve()}")
+    strict_failures = [
+        row for row in rows
+        if not row["safety_passed"] or (row["expected_state"] and not row["state_match"])
+    ]
+    if args.strict and strict_failures:
+        print(f"Strict validation failed for {len(strict_failures)} case(s).")
+        return 2
     return 0
 
 
@@ -120,7 +132,7 @@ def run_one_case(
     safety = check_final_report_safety(
         final_report,
         allow_guideline_drug_background=allow_drug_background,
-        require_infection_unlikely_statement=infection_status != "likely",
+        require_infection_unlikely_statement=infection_status == "unlikely",
     )
 
     write_json(out_dir / "00_case_manifest.json", {

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this research prototype, please cite it using the metadata below."
+title: "SLE Trajectory Reasoning"
+type: software
+version: 0.1.0
+date-released: 2026-07-09
+authors:
+  - name: "xhu014183-cmd"
+repository-code: "https://github.com/xhu014183-cmd/SLE-Trajectory"
+url: "https://github.com/xhu014183-cmd/SLE-Trajectory"
+license: Apache-2.0
+keywords:
+  - systemic lupus erythematosus
+  - longitudinal trajectory
+  - explainable artificial intelligence
+  - clinical natural language processing
+  - research software
+abstract: >-
+  An auditable research prototype for systemic lupus erythematosus trajectory
+  reasoning that combines deterministic longitudinal rules, optional model
+  overlays, decision tables, and bounded language-model report rendering.

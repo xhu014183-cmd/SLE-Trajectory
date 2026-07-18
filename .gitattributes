@@ -4,10 +4,14 @@
 *.md text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
+*.toml text eol=lf
+*.cff text eol=lf
 *.json text eol=lf
 *.txt text eol=lf
 *.csv text eol=lf
 *.ps1 text eol=crlf
+LICENSE text eol=lf
+CODEOWNERS text eol=lf
 
 *.pkl binary
 *.parquet binary

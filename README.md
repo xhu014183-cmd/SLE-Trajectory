@@ -1,168 +1,194 @@
 # SLE Trajectory Reasoning
 
-This repository is a standalone research and engineering prototype for applying
-the sepsis-style deterioration trajectory idea to systemic lupus erythematosus
-(SLE) report reasoning.
+[![CI](https://github.com/xhu014183-cmd/SLE-Trajectory/actions/workflows/ci.yml/badge.svg)](https://github.com/xhu014183-cmd/SLE-Trajectory/actions/workflows/ci.yml)
+[![Python 3.10-3.12](https://img.shields.io/badge/python-3.10--3.12-3776AB.svg)](https://www.python.org/)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-The central idea is simple: do not ask an LLM to "reason medically" from raw
-case text by itself. First convert the case into structured facts, estimate a
-bounded disease trajectory state, combine that state with deterministic
-decision-table outputs, and only then ask the LLM to render a readable report.
+An auditable research prototype for reasoning over longitudinal systemic lupus
+erythematosus (SLE) reports. It combines deterministic trajectory rules,
+optional model overlays, decision tables, and bounded LLM report rendering.
 
-## Why This Project?
+> [!WARNING]
+> This repository is not a medical device, diagnostic tool, or clinically
+> validated prediction system. Outputs are for research and engineering only.
+> Do not use them for patient care, treatment selection, or medication dosing.
 
-Pure LLM solutions can produce fluent text, but they are difficult to audit when
-the important signal is a numeric trend: rising proteinuria, falling complement,
-new creatinine change, infection overlap, or organ-threatening involvement.
-Traditional rule tables are auditable, but they often behave like snapshots and
-can miss the meaning of a time series.
+## Quick Start
 
-This project explores a middle path:
+Python 3.10 through 3.12 is supported. The default Demo is offline and does not
+need an API key.
 
-| Design choice | What it means |
-|---|---|
-| Deterministic backbone | Stable rules produce the base trajectory state and safety gates. |
-| Explainable inference | Evidence, missing evidence, contradictions, and next evidence gates are serialized. |
-| Auditable outputs | Every end-to-end run writes intermediate files before the final report. |
-| Bounded generation | The LLM receives a structured anchor and must not invent clinical facts. |
-| Modular ML overlays | Small models add probabilities or review signals without replacing the rule backbone. |
-| Population boundaries | Pediatric, adult, and unknown-age data paths are kept separate where possible. |
+```powershell
+git clone https://github.com/xhu014183-cmd/SLE-Trajectory.git
+cd SLE-Trajectory
 
-## One-Minute Architecture
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e .
+
+sle-trajectory-demo --no-llm
+```
+
+On macOS or Linux, activate with `source .venv/bin/activate`. The Demo writes a
+complete audit trail to `build/e2e/sle_renal_demo/` and prints the selected
+trajectory state, model routing, LLM status, and report safety result.
+
+Open the generated summary:
+
+```text
+build/e2e/sle_renal_demo/00_e2e_summary.md
+```
+
+See [the installation guide](docs/installation.md) for direct-environment
+commands, optional ML/RAG dependencies, and troubleshooting.
+
+## Why This Project
+
+Raw LLM generation is fluent but difficult to audit when the important signal
+is a trend such as rising proteinuria, falling complement, changing creatinine,
+or infection overlap. Snapshot rule tables are inspectable, but they can miss
+the meaning of a time series.
+
+This project keeps clinical-state assignment outside the LLM:
+
+| Layer | Responsibility | Auditable output |
+|---|---|---|
+| Fact extraction | Convert host-style JSON into structured SLE evidence | Extracted facts and normalized case JSON |
+| Rule engine | Assign a bounded trajectory state and evidence gates | State, confidence, evidence, contradictions, missing evidence |
+| Model overlays | Add eligible engineering probabilities and review signals | Routing decisions, features, probabilities, model versions |
+| Decision tables | Map organ/state facts to structured suggestions | Matched rules and rendered table output |
+| LLM renderer | Turn the structured anchor into readable prose | Exact messages, endpoint status, raw/fallback report |
+| Safety guardrails | Remove or flag unsupported report language | Machine-readable safety check |
 
 ![SLE trajectory reasoning architecture](docs/assets/architecture.png)
 
 ```mermaid
-flowchart TD
-    A[Host JSON] --> B[Fact Extraction]
-    B --> C[Rule Trajectory Engine]
-    C --> D1[ML Overlay]
-    C --> D2[Decision Table]
-    D1 --> E[Structured Anchor]
-    D2 --> E
-    E --> F[LLM Renderer]
-    F --> G[Safety Guardrails]
-    G --> H[Final Report]
-```
-
-The model layer does not write prose. It produces a controlled intermediate
-state. The LLM layer only renders that state into a readable medical report and
-must not create new clinical facts.
-
-## Pipeline View
-
-```mermaid
 flowchart LR
-    A[01 raw host input] --> B[02 extracted facts]
-    B --> C[03 trajectory case]
-    C --> D[04 small model output]
-    C --> E[05 decision table output]
-    D --> F[06 report framework]
+    A[Host JSON] --> B[Fact extraction]
+    B --> C[Deterministic trajectory engine]
+    C --> D[Optional model overlays]
+    C --> E[Decision tables]
+    D --> F[Structured anchor]
     E --> F
-    F --> G[07 structured anchor]
-    G --> H[08 LLM prompt]
-    H --> I[10 final report]
-    I --> J[11 safety check]
+    F --> G[Bounded LLM renderer]
+    G --> H[Report safety guardrails]
+    H --> I[Final report and audit trail]
 ```
 
-The demo pipeline is intentionally file-based. It lets reviewers inspect the
-exact input, extracted facts, model output, decision-table output, prompt, final
-report, and post-generation safety checks.
+The LLM never receives responsibility for assigning the primary trajectory
+state. When live rendering is disabled or unavailable, the pipeline produces a
+deterministic fallback report.
 
-## What Runs Today
+## Demo Workflows
 
-The current system demonstrates:
+### Run One Built-In Case
 
-- structured SLE fact extraction from host-style JSON
-- deterministic longitudinal trajectory reasoning
-- fact-gated model routing from available evidence
-- small ML overlays serialized into `T_trajectory`
-- decision-table cooperation for structured report suggestions
-- auditable LLM prompt construction
-- final report safety sanitization
+```powershell
+sle-trajectory-demo --no-llm
+```
 
-This is not a clinically validated diagnostic or prediction product. Current
-models are engineering baselines built from public, weak, synthetic, or
-semi-curated data sources. Do not use the outputs as medical advice, treatment
-guidance, or validated clinical prediction.
-
-## Current Model Layer
-
-| Layer | Model family | Input | Output | Current status |
-|---|---|---|---|---|
-| Rule trajectory engine | Deterministic rules | Extracted SLE facts and lab trends | Base `trajectory_state`, evidence, missing evidence, next gates | Implemented |
-| Structured trajectory overlay | Logistic Regression, XGBoost | Structured fact features from PubMed case reports | Predicted trajectory state and probabilities | Implemented as weak-label engineering baseline |
-| Binary risk overlays | Logistic Regression | Structured fact features | Infection-overlap and severe-organ-threat probabilities | Implemented as weak-label engineering baseline |
-| Synthetic transition models | Logistic Regression | Simulated longitudinal lab/event features | 90-day renal, infection, and severe transition probabilities | Implemented for pipeline demonstration |
-| Pediatric flare reference | Logistic Regression with gene-expression feature selection | GSE65391 pediatric/pediatric-onset SLE expression matrix | 90-day general flare probability | Implemented; not adult renal trajectory |
-| Future plug-ins | Random Forest, LightGBM | Same structured feature contract | Alternative calibrated risk overlays | Planned, not trained in the current public repo |
-
-All model outputs must be converted back into the same trajectory schema before
-the report layer sees them.
-
-## Benchmark Snapshot
-
-These numbers are engineering smoke tests and weak-label baselines, not clinical
-validation.
-
-| Evaluation | Data | Model | Metric | Current result | Caveat |
-|---|---|---|---|---|---|
-| Unit/integration tests | Repo examples and synthetic fixtures | Rule engine, adapters, guardrails | Test suite | 38 tests passed | Verifies code behavior, not clinical validity |
-| PubMed external trajectory test | 300 weak/semi-curated train cases, 50 held-out PubMed cases | XGBoost structured trajectory classifier | Accuracy / weighted F1 | 0.80 / 0.801 | Case reports are biased toward unusual or severe presentations |
-| PubMed external trajectory test | Same split | Logistic Regression structured trajectory classifier | Accuracy / weighted F1 | 0.70 / 0.709 | Weak labels and small held-out set |
-| Synthetic renal transition | 720 simulated longitudinal rows | Logistic Regression transition model | AUROC / AUPRC / Brier | 0.677 / 0.300 / 0.248 | Demonstrates transition plumbing only |
-| Synthetic infection transition | 720 simulated longitudinal rows | Logistic Regression transition model | AUROC / AUPRC / Brier | 0.515 / 0.159 / 0.240 | Synthetic infection signal is intentionally weak |
-| Synthetic severe transition | 720 simulated longitudinal rows | Logistic Regression transition model | AUROC / AUPRC / Brier | 0.757 / 0.109 / 0.219 | Rare positive class |
-| GSE65391 pediatric pre-flare | 440 pediatric/pediatric-onset SLE expression samples | Logistic Regression + top gene features | AUROC / AUPRC / Brier | 0.556 / 0.179 / 0.267 | Pediatric general flare reference, not adult renal trajectory |
-
-## What This Project Is Not
-
-This repository is not a medical device, not a diagnostic tool, and not a
-clinically validated prediction model. It does not provide medical advice,
-patient-specific treatment recommendations, medication dosing, or final clinical
-diagnoses.
-
-The intended use is research and engineering exploration: testing how structured
-SLE facts, longitudinal laboratory trends, small model overlays, decision-table
-outputs, and bounded LLM report rendering can work together in an auditable
-pipeline.
-
-## Repository Layout
+The audit directory contains:
 
 ```text
-sle-trajectory-reasoning/
-|-- configs/                 # trajectory rule thresholds and state definitions
-|-- docs/                    # design notes, data sources, training commands
-|-- examples/                # small synthetic/demo inputs
-|-- prompts/                 # LLM report rendering prompt
-|-- schemas/                 # JSON contracts
-|-- scripts/                 # training, e2e, RAG, and PubMed helper scripts
-|-- apps/                    # optional visual demos
-|-- src/                     # trajectory engine, adapters, ML inference
-|-- tests/                   # unit and integration tests
-`-- vendor/sle_panel/        # minimal SLE panel snapshot used by this prototype
+build/e2e/sle_renal_demo/
+|-- 00_e2e_summary.md
+|-- 01_input_host_raw.json
+|-- 02_extracted_facts.json
+|-- 03_adapter_case.json
+|-- 04_small_model_output.json
+|-- 05_decision_table_output.json
+|-- 06_framework.json
+|-- 07_anchor.md
+|-- 07_anchor_for_llm.md
+|-- 08_llm_prompt.md
+|-- 08_llm_prompt_messages.json
+|-- 09_llm_call_status.json
+|-- 10_final_report.md
+`-- 11_final_report_safety_check.json
 ```
 
-Ignored local directories include `build/`, `.venv/`, `models/`, `data/raw/`,
-`data/external/`, and generated FAISS indexes. Do not commit PHI, private
-datasets, large model files, API keys, or licensed guideline full text unless
-redistribution is explicitly permitted.
+### Run Another JSON Case
 
-## Current Runtime
+`--input` accepts any of these JSON shapes:
 
-The implemented flow is:
+- a checked-in batch example containing `firewall_ctx`
+- a firewall context containing `_raw_input`
+- a raw host payload, which the runner wraps automatically
+
+```powershell
+sle-trajectory-demo --no-llm `
+  --input examples/e2e_cases/case_02_infection_overlap.json `
+  --out-dir build/e2e/infection_overlap
+```
+
+The command exits non-zero if the final report fails its safety check. Do not
+use real patient identifiers or protected health information in examples,
+issues, commits, or shared audit bundles.
+
+### Validate The Example Matrix
+
+Eight synthetic scenarios cover renal flare, infection overlap, severe organ
+threat, serologic activity, remission, limited evidence, and the pediatric
+boundary.
+
+```powershell
+sle-trajectory-batch --no-llm --strict
+```
+
+`--strict` exits non-zero when an expected state differs or a report safety
+check fails. Results are written to `build/e2e_batch/sle_cases/`, including a
+CSV and Markdown summary.
+
+### Launch The Visual Demo
+
+```powershell
+python -m pip install -e ".[demo]"
+streamlit run apps/streamlit_demo.py
+```
+
+The Streamlit app accepts editable host-style JSON, exposes every pipeline
+stage in separate tabs, reports the final safety status, and downloads the
+current audit trail as a ZIP file. Live LLM calls are off by default. When
+enabled, endpoint, model, and password-masked API-key fields can be supplied for
+the current Streamlit session; the API key is excluded from audit outputs.
+
+## Installation Options
+
+Editable installs are recommended because scripts and resources remain linked
+to the repository checkout.
+
+| Use case | Command |
+|---|---|
+| Core engine, tests, and CLI Demo | `python -m pip install -e .` |
+| Streamlit Demo | `python -m pip install -e ".[demo]"` |
+| ML training/evaluation | `python -m pip install -e ".[ml]"` |
+| Local guideline RAG | `python -m pip install -e ".[rag]"` |
+| Multiple extras | `python -m pip install -e ".[demo,ml]"` |
+
+The equivalent standalone requirement files are `requirements.txt`,
+`requirements-demo.txt`, `requirements-ml.txt`, and `requirements-rag.txt`.
+Each optional requirements file includes the core dependencies, so one install
+command is sufficient.
+
+Installed CLI commands:
 
 ```text
-SlePanel.extract_facts()
-  -> evaluate_from_host_facts()
-  -> evaluate_case()
-  -> apply model overlays
-  -> render_anchor()
-  -> LLM report generation
-  -> final report sanitizer
+sle-trajectory         Evaluate a normalized longitudinal case JSON.
+sle-trajectory-demo    Run one auditable end-to-end host-report case.
+sle-trajectory-batch   Run and summarize a directory of Demo cases.
 ```
 
-The main trajectory states are:
+## Run The State Engine Directly
+
+The standalone state engine itself uses only the Python standard library:
+
+```powershell
+sle-trajectory examples/renal_flare_case.input.json `
+  --out build/renal_flare_case.state.json
+```
+
+The bounded states are:
 
 ```text
 insufficient_evidence
@@ -175,176 +201,128 @@ severe_organ_threatening_flare
 infection_mimic_or_overlap
 ```
 
-The first version uses deterministic rules as the stable backbone. Small ML
-models are overlays: they add probabilities, drivers, and review signals, but
-they do not replace the deterministic state in the final report.
-
-## Quick Start
-
-Create or activate a Python environment, then install the core requirements:
-
-```powershell
-pip install -r requirements.txt
-```
-
-Run the deterministic example:
-
-```powershell
-python .\src\sle_state_engine.py .\examples\renal_flare_case.input.json
-```
-
-Run the auditable end-to-end demo without calling an LLM:
-
-```powershell
-python .\scripts\run_sle_e2e_demo.py --no-llm
-```
-
-The demo writes:
-
-```text
-build/e2e/sle_renal_demo/
-|-- 01_input_host_raw.json
-|-- 02_extracted_facts.json
-|-- 03_adapter_case.json
-|-- 04_small_model_output.json
-|-- 05_decision_table_output.json
-|-- 06_framework.json
-|-- 07_anchor.md
-|-- 08_llm_prompt.md
-|-- 09_llm_call_status.json
-|-- 10_final_report.md
-`-- 11_final_report_safety_check.json
-```
-
-This is the easiest way to inspect what the system receives, what the small
-models output, what the decision tables output, what prompt is sent to the LLM,
-and what final report is produced.
-
-## Visual Demo
-
-The optional Streamlit demo shows the same pipeline in a browser. It is useful
-for walking through one case at a time: raw JSON, extracted facts, trajectory,
-ML overlay, decision-table output, LLM prompt, and final report.
-
-```powershell
-pip install -r requirements.txt
-pip install -r requirements-demo.txt
-streamlit run .\apps\streamlit_demo.py
-```
-
-By default, the demo does not call a live LLM. To enable LLM rendering, set
-`LLM_BASE_URL`, `LLM_MODEL_NAME`, and `LLM_API_KEY`, then check "Call configured
-LLM" in the sidebar.
-
-## Example E2E Output
-
-A typical renal-flare demo case produces an auditable trajectory summary like:
-
-```text
-trajectory_state: renal_flare_suspected
-model_selected: ['structured_trajectory', 'synthetic_renal_flare', 'synthetic_transition_renal']
-renal_flare_probability: 0.5644668083594029
-llm_status: disabled
-```
-
-The corresponding model layer writes the same conclusion into `T_trajectory`
-with supporting evidence, missing evidence, risk probabilities, model routing,
-and next evidence gates. The final report is generated from the structured
-anchor, not from raw model probabilities alone.
-
 ## LLM Configuration
 
-LLM calls use an OpenAI-compatible API. No endpoint or key is hardcoded.
+Live rendering uses an OpenAI-compatible chat-completions endpoint. No endpoint
+or credential is hardcoded.
 
 ```powershell
 $env:LLM_BASE_URL = "http://localhost:8000/v1"
 $env:LLM_MODEL_NAME = "local-model"
 $env:LLM_API_KEY = "EMPTY"
-python .\scripts\run_sle_e2e_demo.py
+sle-trajectory-demo
 ```
 
-For offline rule-engine helper tooling, use:
+If the endpoint fails, the Demo records the error in
+`09_llm_call_status.json` and uses the bounded fallback report. The report is
+still passed through the same safety sanitizer and checker.
 
-```powershell
-$env:SLE_LLM_GATEWAY_BASE_URL = "http://localhost:8000/v1"
-$env:SLE_LLM_GATEWAY_API_KEY = "EMPTY"
-```
+For the optional rule-engine gateway integration, use
+`SLE_LLM_GATEWAY_BASE_URL` and `SLE_LLM_GATEWAY_API_KEY`. RAG remains disabled
+unless explicitly configured; see [docs/sle_rag.md](docs/sle_rag.md).
 
-## Data And Model Artifacts
+## Model Layer And Evidence Boundaries
 
-This repository intentionally does not commit raw public datasets, private data,
-large model artifacts, downloaded embedding models, RAG indexes, or guideline
-markdown files whose redistribution rights are unclear.
+| Layer | Model family | Population/data | Status and limitation |
+|---|---|---|---|
+| Rule trajectory engine | Deterministic rules | Structured SLE facts and trends | Stable backbone; implemented |
+| Structured trajectory overlay | Logistic Regression, XGBoost | Weakly labeled PubMed case reports | Engineering baseline; case-report bias |
+| Binary risk overlays | Logistic Regression | Structured fact features | Engineering review signals only |
+| Synthetic transition models | Logistic Regression | Simulated longitudinal events | Demonstrates transition plumbing only |
+| Pediatric flare reference | Logistic Regression with feature selection | GSE65391 pediatric/pediatric-onset SLE | Not an adult or renal-trajectory model |
 
-Local-only paths are ignored by Git:
+Large model files are intentionally not committed. A fresh clone always runs
+the deterministic backbone; model-dependent probability fields appear only
+when compatible local artifacts are available. Model routing remains visible so
+an unavailable or ineligible overlay is auditable.
+
+The published engineering snapshot reported the following smoke-test results.
+These are not clinical validation:
+
+| Evaluation | Metric | Result | Main caveat |
+|---|---|---|---|
+| Held-out PubMed trajectory, XGBoost | Accuracy / weighted F1 | 0.80 / 0.801 | 300 weak/semi-curated train cases and 50 biased case reports |
+| Held-out PubMed trajectory, Logistic Regression | Accuracy / weighted F1 | 0.70 / 0.709 | Weak labels and small held-out set |
+| Synthetic renal transition | AUROC / AUPRC / Brier | 0.677 / 0.300 / 0.248 | Simulated data only |
+| Synthetic infection transition | AUROC / AUPRC / Brier | 0.515 / 0.159 / 0.240 | Intentionally weak synthetic signal |
+| Synthetic severe transition | AUROC / AUPRC / Brier | 0.757 / 0.109 / 0.219 | Rare synthetic positive class |
+| GSE65391 pediatric pre-flare | AUROC / AUPRC / Brier | 0.556 / 0.179 / 0.267 | Pediatric general flare, not adult renal trajectory |
+
+Training commands, provenance, and interpretation limits are documented in
+[docs/training.md](docs/training.md), [docs/data_sources.md](docs/data_sources.md),
+and [docs/ml_public_data_pipeline.md](docs/ml_public_data_pipeline.md).
+
+## Repository Layout
 
 ```text
-build/
-data/external/
-data/raw/
-data/rag/sle_guidelines/
-data/rag/faiss_index*/
-models/
-.venv/
+sle-trajectory-reasoning/
+|-- apps/                 # Streamlit visual Demo
+|-- configs/              # trajectory thresholds and state definitions
+|-- docs/                 # design, installation, data, training, and RAG notes
+|-- examples/             # synthetic inputs and the eight-case matrix
+|-- prompts/              # bounded report-rendering prompt
+|-- schemas/              # JSON contracts
+|-- scripts/              # E2E, training, PubMed, and RAG commands
+|-- src/                  # engines, adapters, inference, and output contracts
+|-- tests/                # stdlib unittest suite
+`-- vendor/sle_panel/     # minimal host-panel integration snapshot
 ```
 
-Small synthetic examples and tiny demo CSVs are committed so the pipeline can be
-tested without access to private or credentialed datasets. Real training
-artifacts can be regenerated locally using the scripts under `scripts/`.
+Generated outputs, virtual environments, downloaded data, local models, RAG
+indexes, and guideline text are excluded by `.gitignore`.
 
-## ML Training
+## Verification
 
-Optional ML dependencies:
-
-```powershell
-pip install -r requirements-ml.txt
-```
-
-The current training plan separates three purposes:
-
-- PubMed case reports: weak-label state recognition and binary risk overlays.
-- Synthetic longitudinal simulator: explicit state-transition plumbing.
-- Public omics or Kaggle-style data: field mapping, pediatric/adult boundary
-  checks, and baseline demonstrations.
-
-These models should be presented as engineering baselines only. PubMed case
-reports are biased toward unusual and severe cases, and synthetic models are not
-clinical evidence.
-
-See:
-
-- `docs/data_sources.md`
-- `docs/training.md`
-- `docs/ml_public_data_pipeline.md`
-
-## Tests
-
-Use the project virtual environment if one exists:
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
-
-or:
+Run the same offline checks used by CI:
 
 ```powershell
 python -m unittest discover -s tests -v
+python scripts/check_text_encoding.py --root .
+sle-trajectory-demo --no-llm --out-dir build/ci/e2e
+sle-trajectory-batch --no-llm --strict --out-dir build/ci/batch
 ```
 
-## Safety Boundaries
+CI tests Python 3.10 and 3.12, never calls a live LLM, and uploads the generated
+audit artifacts from the Python 3.12 job.
+
+## Safety And Data Handling
 
 The report layer must not:
 
 - state a final diagnosis from model output alone
 - claim infection has been excluded from limited evidence
-- recommend medication doses, treatment starts, or treatment adjustments
-- invent dates, values, biopsy results, cultures, or imaging findings
-- present PubMed or synthetic model probabilities as clinically validated
+- prescribe medication, dosing, duration, or treatment changes
+- invent dates, laboratory values, pathology, culture, or imaging findings
+- present PubMed, pediatric, or synthetic probabilities as clinically validated
 
-The intended pattern is:
+Do not commit protected health information, secrets, private datasets, large
+artifacts, or licensed guideline full text. Report security or privacy issues
+privately as described in [.github/SECURITY.md](.github/SECURITY.md).
+
+## Contributing
+
+Bug reports and pull requests are welcome. Keep behavior changes auditable, add
+tests proportional to the safety impact, and document population/data
+limitations. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull
+request.
+
+## Citation
+
+GitHub can generate BibTeX and other citation formats from
+[CITATION.cff](CITATION.cff). The preferred software citation is:
 
 ```text
-rules and small models judge structured state;
-decision tables provide structured suggestions;
-LLM explains the structured output in bounded prose.
+xhu014183-cmd (2026). SLE Trajectory Reasoning (Version 0.1.0) [Computer software].
+https://github.com/xhu014183-cmd/SLE-Trajectory
 ```
+
+When reporting model results, also cite the underlying datasets and methods
+listed in [docs/data_sources.md](docs/data_sources.md); citing this software does
+not replace source-dataset attribution.
+
+## License
+
+Repository-authored code and documentation are licensed under the
+[Apache License 2.0](LICENSE). External datasets, downloaded models, guideline
+texts, and third-party services retain their own terms and are not relicensed by
+this repository.

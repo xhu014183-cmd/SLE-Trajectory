@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sle-trajectory-reasoning"
+version = "0.1.0"
+description = "Auditable SLE longitudinal trajectory reasoning with deterministic rules, model overlays, and bounded report generation."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+  { name = "xhu014183-cmd", email = "xhu014183-cmd@users.noreply.github.com" },
+]
+keywords = ["systemic-lupus-erythematosus", "clinical-nlp", "trajectory", "explainable-ai", "research"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "PyYAML>=6.0,<7",
+  "pydantic>=2.7,<3",
+  "requests>=2.32,<3",
+]
+
+[project.optional-dependencies]
+demo = [
+  "streamlit>=1.36,<2",
+]
+ml = [
+  "numpy==2.0.2",
+  "pandas==2.2.2",
+  "matplotlib==3.9.2",
+  "scikit-learn==1.5.2",
+  "xgboost==2.1.1",
+  "shap==0.46.0",
+  "optuna==4.0.0",
+  "pyarrow==17.0.0",
+  "openpyxl==3.1.5",
+  "pillow<12",
+  "GEOparse==2.0.4",
+]
+rag = [
+  "sentence-transformers==3.3.1",
+  "faiss-cpu==1.9.0.post1",
+  "torch>=2.4,<3",
+  "tqdm>=4.66",
+]
+dev = [
+  "build>=1.2,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/xhu014183-cmd/SLE-Trajectory"
+Repository = "https://github.com/xhu014183-cmd/SLE-Trajectory.git"
+Issues = "https://github.com/xhu014183-cmd/SLE-Trajectory/issues"
+
+[project.scripts]
+sle-trajectory = "src.sle_state_engine:main"
+sle-trajectory-demo = "scripts.run_sle_e2e_demo:main"
+sle-trajectory-batch = "scripts.run_sle_e2e_batch:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src", "scripts", "vendor.sle_panel*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"vendor.sle_panel" = ["profiles/**/*.yaml", "src/**/*.yaml"]
