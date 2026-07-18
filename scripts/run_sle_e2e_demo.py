@@ -245,7 +245,8 @@ def main() -> int:
     print(f"E2E artifacts written to: {out_dir.resolve()}")
     print(f"trajectory_state: {trajectory.get('trajectory_state')}")
     print(f"model_selected: {model_payload.get('routing', {}).get('selected')}")
-    print(f"renal_flare_probability: {model_payload.get('prediction', {}).get('prob_renal_flare')}")
+    renal_prediction = model_payload.get("prediction") or {}
+    print(f"renal_flare_probability: {renal_prediction.get('prob_renal_flare')}")
     print(f"llm_status: {llm_payload.get('status')}")
     print(f"safety_passed: {safety.get('passed')}")
     print(f"summary: {(out_dir / '00_e2e_summary.md').resolve()}")
