@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 
+from tests.model_fixtures import configured_model_fixtures
 from vendor.sle_panel.src.llm_service.core.panels.sle import SlePanel
 
 
@@ -32,36 +33,37 @@ class SlePanelIntegrationTests(unittest.TestCase):
         self.assertIn("profiles/sle", anchor)
 
     def test_anchor_renders_model_fusion_risk_blocks(self) -> None:
-        panel = SlePanel()
-        ctx = {"_raw_input": {
-            "age": 35,
-            "testResultInfos": [
-                {"systemTestItemName": "ANA", "result": "1:320", "reportDate": "2026-01-01"},
-                {"systemTestItemName": "anti-dsDNA", "result": "100 IU/mL", "reportDate": "2026-01-01"},
-                {"systemTestItemName": "anti-dsDNA", "result": "220 IU/mL", "reportDate": "2026-03-01"},
-                {"systemTestItemName": "C3", "result": "0.80 g/L", "reportDate": "2026-01-01"},
-                {"systemTestItemName": "C3", "result": "0.50 g/L", "reportDate": "2026-03-01"},
-                {"systemTestItemName": "UPCR", "result": "0.40 g/g", "reportDate": "2026-01-01"},
-                {"systemTestItemName": "UPCR", "result": "1.20 g/g", "reportDate": "2026-03-01"},
-                {"systemTestItemName": "CRP", "result": "8 mg/L", "reportDate": "2026-01-01"},
-                {"systemTestItemName": "CRP", "result": "80 mg/L", "reportDate": "2026-03-01"},
-                {"systemTestItemName": "PCT", "result": "0.05 ng/mL", "reportDate": "2026-01-01"},
-                {"systemTestItemName": "PCT", "result": "1.2 ng/mL", "reportDate": "2026-03-01"},
-                {"systemTestItemName": "eGFR", "result": "100 mL/min/1.73m2", "reportDate": "2026-01-01"},
-                {"systemTestItemName": "eGFR", "result": "40 mL/min/1.73m2", "reportDate": "2026-03-01"},
-            ],
-            "reportText": "系统性红斑狼疮，狼疮肾炎，蛋白尿，发热，肺炎，癫痫。",
-        }}
+        with configured_model_fixtures():
+            panel = SlePanel()
+            ctx = {"_raw_input": {
+                "age": 35,
+                "testResultInfos": [
+                    {"systemTestItemName": "ANA", "result": "1:320", "reportDate": "2026-01-01"},
+                    {"systemTestItemName": "anti-dsDNA", "result": "100 IU/mL", "reportDate": "2026-01-01"},
+                    {"systemTestItemName": "anti-dsDNA", "result": "220 IU/mL", "reportDate": "2026-03-01"},
+                    {"systemTestItemName": "C3", "result": "0.80 g/L", "reportDate": "2026-01-01"},
+                    {"systemTestItemName": "C3", "result": "0.50 g/L", "reportDate": "2026-03-01"},
+                    {"systemTestItemName": "UPCR", "result": "0.40 g/g", "reportDate": "2026-01-01"},
+                    {"systemTestItemName": "UPCR", "result": "1.20 g/g", "reportDate": "2026-03-01"},
+                    {"systemTestItemName": "CRP", "result": "8 mg/L", "reportDate": "2026-01-01"},
+                    {"systemTestItemName": "CRP", "result": "80 mg/L", "reportDate": "2026-03-01"},
+                    {"systemTestItemName": "PCT", "result": "0.05 ng/mL", "reportDate": "2026-01-01"},
+                    {"systemTestItemName": "PCT", "result": "1.2 ng/mL", "reportDate": "2026-03-01"},
+                    {"systemTestItemName": "eGFR", "result": "100 mL/min/1.73m2", "reportDate": "2026-01-01"},
+                    {"systemTestItemName": "eGFR", "result": "40 mL/min/1.73m2", "reportDate": "2026-03-01"},
+                ],
+                "reportText": "系统性红斑狼疮，狼疮肾炎，蛋白尿，发热，肺炎，癫痫。",
+            }}
 
-        facts = panel.extract_facts(ctx, "")
-        anchor = panel.render_anchor(facts)
-        trajectory = facts.extracted["T_trajectory"]
+            facts = panel.extract_facts(ctx, "")
+            anchor = panel.render_anchor(facts)
+            trajectory = facts.extracted["T_trajectory"]
 
-        self.assertIn("model_fusion", trajectory)
-        self.assertIn("当前状态小模型", anchor)
-        self.assertIn("Binary 风险门", anchor)
-        self.assertIn("90天状态转移风险", anchor)
-        self.assertIn("风险驱动因素", anchor)
+            self.assertIn("model_fusion", trajectory)
+            self.assertIn("当前状态小模型", anchor)
+            self.assertIn("Binary 风险门", anchor)
+            self.assertIn("90天状态转移风险", anchor)
+            self.assertIn("风险驱动因素", anchor)
 
     def test_negated_clinical_text_does_not_trigger_panel_features(self) -> None:
         panel = SlePanel()

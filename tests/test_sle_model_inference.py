@@ -1,38 +1,14 @@
 from __future__ import annotations
 
 import os
-import pickle
 import tempfile
 import unittest
 from pathlib import Path
 
 from src import sle_model_inference
 from src.sle_host_adapter import evaluate_from_host_facts
+from tests.model_fixtures import configured_model_fixtures, write_dummy_renal_model
 from vendor.sle_panel.src.llm_service.core.panels.sle import SlePanel
-
-
-class DummyRenalModel:
-    def predict_proba(self, matrix):
-        return [[0.20, 0.80] for _ in matrix]
-
-
-def write_dummy_model(path: Path) -> None:
-    payload = {
-        "model": DummyRenalModel(),
-        "feature_columns": [
-            "UPCR_latest",
-            "UPCR_missing",
-            "UPCR_relative_change",
-            "C3_latest",
-            "C3_missing",
-            "C3_relative_change",
-            "age",
-        ],
-        "classes": ["0", "1"],
-        "metrics": {"task": "synthetic_renal_flare_trajectory"},
-    }
-    with path.open("wb") as fh:
-        pickle.dump(payload, fh)
 
 
 def candidate_named(routing: dict, model_name: str) -> dict:
@@ -41,25 +17,16 @@ def candidate_named(routing: dict, model_name: str) -> dict:
 
 class SleModelInferenceTests(unittest.TestCase):
     def setUp(self) -> None:
-        self._old_path = os.environ.get("SLE_TRAJECTORY_MODEL_PATH")
-        self._old_enabled = os.environ.get("SLE_TRAJECTORY_MODEL_ENABLED")
-        sle_model_inference._MODEL_CACHE.clear()
+        self._fixture_context = configured_model_fixtures()
+        self._fixture_context.__enter__()
 
     def tearDown(self) -> None:
-        if self._old_path is None:
-            os.environ.pop("SLE_TRAJECTORY_MODEL_PATH", None)
-        else:
-            os.environ["SLE_TRAJECTORY_MODEL_PATH"] = self._old_path
-        if self._old_enabled is None:
-            os.environ.pop("SLE_TRAJECTORY_MODEL_ENABLED", None)
-        else:
-            os.environ["SLE_TRAJECTORY_MODEL_ENABLED"] = self._old_enabled
-        sle_model_inference._MODEL_CACHE.clear()
+        self._fixture_context.__exit__(None, None, None)
 
     def test_host_adapter_adds_ml_renal_risk_overlay(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             model_path = Path(tmp) / "dummy_renal.pkl"
-            write_dummy_model(model_path)
+            write_dummy_renal_model(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_PATH"] = str(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_ENABLED"] = "true"
 
@@ -88,7 +55,7 @@ class SleModelInferenceTests(unittest.TestCase):
     def test_router_selects_renal_model_for_adult_longitudinal_renal_case(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             model_path = Path(tmp) / "dummy_renal.pkl"
-            write_dummy_model(model_path)
+            write_dummy_renal_model(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_ENABLED"] = "true"
 
             routing = sle_model_inference.route_models_for_case(
@@ -120,7 +87,7 @@ class SleModelInferenceTests(unittest.TestCase):
     def test_router_skips_renal_model_without_longitudinal_trend(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             model_path = Path(tmp) / "dummy_renal.pkl"
-            write_dummy_model(model_path)
+            write_dummy_renal_model(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_ENABLED"] = "true"
 
             routing = sle_model_inference.route_models_for_case(
@@ -144,7 +111,7 @@ class SleModelInferenceTests(unittest.TestCase):
     def test_router_skips_renal_model_for_low_level_upcr_surveillance(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             model_path = Path(tmp) / "dummy_renal.pkl"
-            write_dummy_model(model_path)
+            write_dummy_renal_model(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_ENABLED"] = "true"
 
             routing = sle_model_inference.route_models_for_case(
@@ -174,7 +141,7 @@ class SleModelInferenceTests(unittest.TestCase):
     def test_router_skips_renal_model_for_pediatric_input(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             model_path = Path(tmp) / "dummy_renal.pkl"
-            write_dummy_model(model_path)
+            write_dummy_renal_model(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_ENABLED"] = "true"
 
             routing = sle_model_inference.route_models_for_case(
@@ -208,7 +175,7 @@ class SleModelInferenceTests(unittest.TestCase):
     def test_single_snapshot_host_case_records_routing_without_renal_risk(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             model_path = Path(tmp) / "dummy_renal.pkl"
-            write_dummy_model(model_path)
+            write_dummy_renal_model(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_PATH"] = str(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_ENABLED"] = "true"
 
@@ -237,7 +204,7 @@ class SleModelInferenceTests(unittest.TestCase):
     def test_panel_anchor_renders_ml_risk(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             model_path = Path(tmp) / "dummy_renal.pkl"
-            write_dummy_model(model_path)
+            write_dummy_renal_model(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_PATH"] = str(model_path)
             os.environ["SLE_TRAJECTORY_MODEL_ENABLED"] = "true"
 
