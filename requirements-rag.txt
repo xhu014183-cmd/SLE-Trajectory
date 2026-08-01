@@ -1,6 +1,6 @@
 -r requirements.txt
 
-sentence-transformers==3.3.1
-faiss-cpu==1.9.0.post1
+sentence-transformers==5.6.1
+faiss-cpu==1.14.3
 torch>=2.4,<3
 tqdm>=4.66
